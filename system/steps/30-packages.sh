@@ -9,6 +9,7 @@ packages=(
     gamemode.i686
 
     # Virtual machines; swtpm provides the TPM that Windows 11 guests need
+    libvirt-client
     libvirt-daemon-config-network
     libvirt-daemon-kvm
     qemu-kvm
