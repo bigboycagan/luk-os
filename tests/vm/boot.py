@@ -20,6 +20,8 @@ FIRMWARE = Path("/usr/share/OVMF")
 TIMEOUT_SECONDS = 600
 # Time for the login screen to draw after its service has started.
 SETTLE_SECONDS = 20
+# These describe the NVIDIA GPU to containers, and the test machine has none.
+FAIL_WITHOUT_NVIDIA_GPU = {"nvidia-cdi-refresh.path", "nvidia-cdi-refresh.service"}
 
 
 def credential(name, text):
@@ -109,10 +111,11 @@ def wait_for_report(machine, report):
 
 def problems(report):
     lines = [line.partition(" ") for line in report.splitlines()]
-    found = [f"unit failed: {value}" for key, _, value in lines if key == "failed"]
+    failed = {value for key, _, value in lines if key == "failed"}
+    found = [f"unit failed: {unit}" for unit in failed - FAIL_WITHOUT_NVIDIA_GPU]
     values = {key: value for key, _, value in lines}
     expected = {
-        "state": "running",
+        "state": "degraded" if failed else "running",
         "selinux": "Enforcing",
         "login": "active",
         "firewall": "LukOS",
@@ -121,6 +124,8 @@ def problems(report):
     for key, value in expected.items():
         if values.get(key) != value:
             found.append(f"{key}: expected {value}, got {values.get(key)}")
+    if ":5355" in values.get("listening", ""):
+        found.append("LLMNR is listening on the network")
     return found
 
 

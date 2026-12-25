@@ -39,7 +39,7 @@ jobs:
       - if: matrix.test != 'smoke'
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 ovmf efi-shell-x64 mtools ntfs-3g
+          sudo apt-get install -y qemu-system-x86 ovmf efi-shell-x64 mtools ntfs-3g imagemagick
       - run: sudo "$(command -v just)" build
       - run: sudo "$(command -v just)" ${{ matrix.test }}
       - if: always() && matrix.test != 'smoke'
@@ -53,3 +53,8 @@ jobs:
             output/**/console.log
             output/**/screen.png
             output/**/windows-*.txt
+      # Lets the login screen be looked at from the log alone.
+      - if: always() && matrix.test != 'smoke'
+        run: |
+          find output -name screen.png -exec convert {} -resize 1280x -quality 80 screen.jpg \;
+          base64 --wrap=0 screen.jpg
