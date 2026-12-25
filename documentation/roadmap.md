@@ -27,7 +27,5 @@ needs a tested build from it by Phase 6.
 
 ## Open choices
 
-- Whether the repository and images are public. Installed systems can download
-  updates without credentials only from public images.
 - Licence for LUK OS code.
 - Where to host the ISO.

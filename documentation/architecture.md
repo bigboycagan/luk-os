@@ -36,6 +36,10 @@ generation. The user-space driver is still NVIDIA's proprietary one.
 Base image as published on 21 December 2026: version `45.20261221.0`,
 4.9 GB compressed in 256 layers.
 
+GameMode is not in the base and is added by LUK OS. It overlaps with `tuned`,
+which also changes CPU settings, so their combined effect must be measured on the
+laptop before GameMode is switched on for every game.
+
 ## Updates and rollback
 
 The system in `/usr` is read-only and replaced as a whole. An update is
