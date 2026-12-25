@@ -5,12 +5,19 @@ default:
 
 # Lint and unit tests; needs shellcheck and python3
 check:
-    shellcheck system/build.sh system/steps/*.sh tests/image/*.sh
+    shellcheck system/build.sh system/steps/*.sh tests/image/*.sh tests/vm/install.sh
+    shellcheck --shell=bash --exclude=SC1091 tests/vm/guest_report.sh
     python3 -m unittest discover -s tests
 
+# Run as root if you also want to run vm
 build:
     podman build --tag {{ image }} .
 
 # Checks that run inside the built image
 smoke:
     podman run --rm --volume ./tests/image:/tests:ro,z {{ image }} /tests/smoke.sh
+
+# Install to a disk file and boot it in QEMU; needs root
+vm:
+    tests/vm/install.sh {{ image }} output/disk.raw
+    tests/vm/boot.py output/disk.raw output/boot

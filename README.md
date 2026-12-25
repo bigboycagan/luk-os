@@ -36,4 +36,5 @@ that first puts working code in them.
 just check   # lint and unit tests, no container runtime needed
 just build   # build the image with podman
 just smoke   # run the smoke tests inside the built image
+just vm      # install to a disk file and boot it in QEMU (root)
 ```
