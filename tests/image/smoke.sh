@@ -29,8 +29,10 @@ for unit in firewalld.service tuned.service cardwired.service; do
     check "${unit} enabled" systemctl is-enabled "${unit}"
 done
 
+kernel="$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d -printf '%f')"
+
 check "SELinux enforcing" grep -qx 'SELINUX=enforcing' /etc/selinux/config
 check "one kernel installed" test "$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 1
-check "NVIDIA module matches kernel" bash -c 'modinfo -k "$(ls /usr/lib/modules)" nvidia'
+check "NVIDIA module matches kernel" modinfo -k "${kernel}" nvidia
 
 exit "${failed}"
