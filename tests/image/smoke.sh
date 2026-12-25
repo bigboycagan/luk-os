@@ -54,6 +54,9 @@ for unit in sshd.service sshd.socket; do
     check "${unit} off" bash -c "! systemctl is-enabled ${unit}"
 done
 
+check "automatic bootloader updates off" test \
+    "$(systemctl is-enabled bootloader-update.service)" = masked
+
 unsigned_repos() {
     grep -rlE '^gpgcheck *= *(0|false)' /etc/yum.repos.d /usr/share/dnf5/repos.d /etc/distro.repos.d
 }

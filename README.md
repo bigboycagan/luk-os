@@ -23,11 +23,12 @@ with its own desktop components, applications and visual identity.
 | --- | --- |
 | `Containerfile` | The OS image definition |
 | `system/` | Build steps that turn the base image into LUK OS |
+| `installer/` | Partitioning and installation next to Windows |
 | `branding/` | Design tokens, later logo, wallpaper, icons, boot and login themes |
 | `tests/` | Unit tests, and smoke tests that run inside the built image |
 | `documentation/` | Architecture, decisions, risks, procedures |
 
-`desktop/`, `applications/`, `installer/` and `packages/` are added in the phase
+`desktop/`, `applications/` and `packages/` are added in the phase
 that first puts working code in them.
 
 ## Commands
@@ -36,5 +37,6 @@ that first puts working code in them.
 just check   # lint and unit tests, no container runtime needed
 just build   # build the image with podman
 just smoke   # run the smoke tests inside the built image
-just vm      # install to a disk file and boot it in QEMU (root)
+just vm         # install to a disk file and boot it in QEMU (root)
+just dual-boot  # the same, next to a stand-in for Windows (root)
 ```

@@ -1,9 +1,9 @@
 # Dual boot with Windows
 
 Windows stays installed, stays the default, and its boot files are not changed.
-This page is the specification for the installer. **It has not been implemented
-or tested yet.** Do not install LUK OS on a computer with Windows until the
-tests below pass.
+This page is the specification for the installer in `installer/`. **It is under
+development.** Do not install LUK OS on a computer with Windows until every test
+below passes.
 
 ## The problem
 
@@ -11,6 +11,12 @@ A normal Fedora installation reuses the Windows EFI partition. It adds its own
 folder there and also overwrites the shared fallback loader,
 `EFI\Boot\bootx64.efi`. It then puts itself first in the boot order. Both break
 the rules of this project.
+
+The tool that installs the bootloader, bootupd, is a second hazard. In a test on
+25 December 2026 with version 0.3.2, it wrote to the mounted LUK OS EFI partition
+when there was one. With none mounted it silently took the first EFI partition on
+the disk, which was the Windows one, and replaced its `EFI\Boot\bootx64.efi`.
+Fedora runs this tool automatically at every start.
 
 ## Rules
 
@@ -25,6 +31,12 @@ the rules of this project.
    changes what the TPM measures and can trigger BitLocker recovery.
 5. LUK OS is started from the firmware boot menu, or from Windows with
    Settings > System > Recovery > Advanced startup > Use a device.
+
+6. bootupd runs only after checking that the LUK OS EFI partition is mounted.
+   Its automatic service is masked in the image. Until LUK OS has its own checked
+   update step, the bootloader is not updated.
+7. systemd's automatic partition mounting is off, because it would mount the
+   first EFI partition. `fstab` names the LUK OS one.
 
 ## Required tests, in a virtual machine
 

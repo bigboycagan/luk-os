@@ -5,7 +5,7 @@ default:
 
 # Lint and unit tests; needs shellcheck and python3
 check:
-    shellcheck system/build.sh system/steps/*.sh tests/image/*.sh tests/vm/install.sh
+    shellcheck system/build.sh system/steps/*.sh tests/image/*.sh tests/vm/install.sh tests/vm/dual_boot.sh installer/*.sh
     shellcheck --shell=bash --exclude=SC1091 tests/vm/guest_report.sh
     python3 -m unittest discover -s tests
 
@@ -21,3 +21,7 @@ smoke:
 vm:
     tests/vm/install.sh {{ image }} output/disk.raw
     tests/vm/boot.py output/disk.raw output/boot
+
+# Install next to a stand-in for Windows and check that it is unchanged; needs root
+dual-boot:
+    tests/vm/dual_boot.sh {{ image }} output/dual-boot

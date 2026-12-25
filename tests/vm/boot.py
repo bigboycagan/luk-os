@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Boots a LUK OS disk in QEMU, checks the running system, takes a screenshot.
 
-Usage: boot.py DISK OUTPUT_DIRECTORY
-
 The check script is handed to systemd as a credential through SMBIOS, so the
-tested disk is exactly what a user would install. Changes to the disk during the
-test are discarded.
+tested disk is exactly what a user would install. Changes to the disk are
+discarded unless --keep-changes is given.
 """
 
+import argparse
 import base64
 import os
 import shutil
@@ -42,7 +41,14 @@ def guest_check_arguments():
     )
 
 
-def start(disk, output):
+def start(disk, output, keep_changes, boot_from):
+    snapshot = "off" if keep_changes else "on"
+    boot_drive = []
+    if boot_from:
+        boot_drive = [
+            "-drive", f"if=none,id=boot,format=raw,readonly=on,file={boot_from}",
+            "-device", "virtio-blk-pci,drive=boot,bootindex=0",
+        ]  # fmt: skip
     variables = output / "firmware-variables.fd"
     shutil.copy(FIRMWARE / "OVMF_VARS_4M.fd", variables)
     acceleration = "kvm" if os.access("/dev/kvm", os.W_OK) else "tcg"
@@ -56,7 +62,8 @@ def start(disk, output):
             "-m", "6G",
             "-drive", f"if=pflash,format=raw,readonly=on,file={FIRMWARE}/OVMF_CODE_4M.fd",
             "-drive", f"if=pflash,format=raw,file={variables}",
-            "-drive", f"if=virtio,format=raw,snapshot=on,file={disk}",
+            "-drive", f"if=virtio,format=raw,snapshot={snapshot},file={disk}",
+            *boot_drive,
             "-nic", "user,model=virtio-net-pci",
             "-device", "virtio-vga,xres=1920,yres=1200",
             "-display", "none",
@@ -68,6 +75,18 @@ def start(disk, output):
             *guest_check_arguments(),
         ]
     )  # fmt: skip
+
+
+def stop(machine, output):
+    """Presses the power button, and cuts the power if that does not work."""
+    if machine.poll() is None:
+        monitor(output, "system_powerdown")
+        try:
+            machine.wait(timeout=90)
+        except subprocess.TimeoutExpired:
+            print("The machine did not shut down by itself.")
+    machine.kill()
+    machine.wait()
 
 
 def monitor(output, command):
@@ -106,19 +125,27 @@ def problems(report):
 
 
 def main():
-    disk, output = Path(sys.argv[1]), Path(sys.argv[2]).resolve()
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("disk", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--keep-changes", action="store_true")
+    parser.add_argument("--boot-from", type=Path, help="disk that starts first")
+    arguments = parser.parse_args()
+
+    output = arguments.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     report = output / "report.txt"
 
-    machine = start(disk, output)
+    machine = start(
+        arguments.disk, output, arguments.keep_changes, arguments.boot_from
+    )
     try:
         if wait_for_report(machine, report):
             time.sleep(SETTLE_SECONDS)
         if machine.poll() is None:
             monitor(output, f"screendump {output}/screen.png -f png")
     finally:
-        machine.kill()
-        machine.wait()
+        stop(machine, output)
 
     text = report.read_text(errors="replace") if report.exists() else ""
     print(text or "The machine sent no report. See console.log.")
