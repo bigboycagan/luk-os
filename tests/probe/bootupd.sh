@@ -8,9 +8,10 @@ mkfs.fat -n WINESP ${L}p1 >/dev/null; mkfs.fat -n LUKESP ${L}p4 >/dev/null; mkfs
 mkdir -p /run/udev; (/usr/lib/systemd/systemd-udevd --daemon; udevadm trigger -s block --action=add; udevadm settle -t 10) || true; lsblk -o NAME,PARTTYPE $L; mkdir -p /run/w; mount ${L}p1 /run/w; mkdir -p /run/w/EFI/Microsoft/Boot /run/w/EFI/Boot; echo win > /run/w/EFI/Boot/bootx64.efi; echo mgr > /run/w/EFI/Microsoft/Boot/bootmgfw.efi; umount /run/w; sync
 sha256sum ${L}p1
 mkdir -p /run/t; mount ${L}p6 /run/t; mkdir /run/t/boot; mount ${L}p5 /run/t/boot; mkdir /run/t/boot/efi; mount ${L}p4 /run/t/boot/efi
-bootupctl backend install --help | tail -25
-bootupctl backend install --src-root / --write-uuid ${1:+$1} --device $L /run/t || echo "INSTALL FAILED"
-echo "== adopt/update path"; cat /usr/lib/systemd/system/bootloader-update.service; cat /run/t/boot/bootupd-state.json 2>/dev/null | head -c 600; echo; find /run/t/boot -maxdepth 3 | head -30
+[ "$1" = unmounted ] && umount /run/t/boot/efi
+bootupctl -vvv backend install --component EFI --src-root / --write-uuid --device $L /run/t || echo "INSTALL FAILED"
+echo "== mounts"; findmnt -R /run/t
+strings -n 8 /usr/libexec/bootupd | grep -iE "esp|colocated|multiple" | head -40
 sync; umount /run/t/boot/efi || true; blockdev --flushbufs ${L}p1
 echo "== after"; sha256sum ${L}p1
 mount ${L}p1 /run/w; echo "-- windows esp"; find /run/w -type f; umount /run/w; mount ${L}p4 /run/w; echo "-- luk esp"; find /run/w -type f; umount /run/w

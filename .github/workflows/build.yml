@@ -11,5 +11,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: |
           mkdir /tmp/w
-          sudo podman run --rm --privileged --pid=host -v /dev:/dev -v /run/udev:/run/udev -v /tmp/w:/work -v $PWD:/src:ro \
-            $(sed -n 's/^ARG BASE_IMAGE=//p' Containerfile) bash /src/tests/probe/bootupd.sh 2>&1 | grep -v 'Copying\|Starting systemd-udevd'
+          for mode in mounted unmounted; do
+            echo "##### $mode"
+            sudo podman run --rm --privileged --pid=host -v /dev:/dev -v /run/udev:/run/udev -v /tmp/w:/work -v $PWD:/src:ro \
+              $(sed -n 's/^ARG BASE_IMAGE=//p' Containerfile) bash /src/tests/probe/bootupd.sh $mode 2>&1 | grep -v 'Copying\|Starting systemd-udevd' | sed -n '/^[0-9a-f]\{64\}/,$p'
+          done
+          echo "##### end"
