@@ -1,0 +1,57 @@
+# Dual boot with Windows
+
+Windows stays installed, stays the default, and its boot files are not changed.
+This page is the specification for the installer. **It has not been implemented
+or tested yet.** Do not install LUK OS on a computer with Windows until the
+tests below pass.
+
+## The problem
+
+A normal Fedora installation reuses the Windows EFI partition. It adds its own
+folder there and also overwrites the shared fallback loader,
+`EFI\Boot\bootx64.efi`. It then puts itself first in the boot order. Both break
+the rules of this project.
+
+## Rules
+
+1. LUK OS creates its own EFI partition in free space. It never mounts the
+   Windows EFI partition for writing.
+2. The installer uses only unallocated space. It does not offer to shrink,
+   delete or format an existing partition. The owner makes room beforehand with
+   Windows Disk Management.
+3. After installation the boot order is written so that Windows Boot Manager is
+   first and LUK OS second.
+4. Windows is not started through the LUK OS boot menu. Starting it that way
+   changes what the TPM measures and can trigger BitLocker recovery.
+5. LUK OS is started from the firmware boot menu, or from Windows with
+   Settings > System > Recovery > Advanced startup > Use a device.
+
+## Required tests, in a virtual machine
+
+The test disk holds an EFI partition with Microsoft's folder layout, an NTFS
+partition with known files, and free space.
+
+- Partition table entries of the existing partitions are identical afterwards.
+- A checksum of the whole existing EFI partition is identical afterwards.
+- A checksum of the NTFS partition is identical afterwards.
+- Windows is first in the firmware boot order after installing, after an update
+  and after a rollback.
+- With no free space, the installer stops without writing anything.
+
+These are followed by one run with a real Windows 11 installation in a virtual
+machine, then a separate physical disk, and only then the laptop.
+
+## Before installing on the laptop
+
+1. Back up personal files to another device.
+2. Save the BitLocker recovery key somewhere other than this computer.
+3. Turn off Fast Startup in Windows, so that its file system is fully closed.
+4. Create a Windows recovery USB stick.
+5. Shrink the Windows partition in Disk Management. 200 GB is a sensible size
+   for a system with several games; this is an estimate, not a measured minimum.
+
+## Removing LUK OS
+
+Delete only the LUK OS partitions in Disk Management and remove the LUK OS
+firmware entry. Windows is unaffected because nothing of it was changed. This
+procedure also needs to be tested before release.

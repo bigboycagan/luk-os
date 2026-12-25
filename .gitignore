@@ -1,0 +1,5 @@
+output/
+__pycache__/
+*.iso
+*.qcow2
+*.key
