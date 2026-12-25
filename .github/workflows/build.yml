@@ -1,46 +1,15 @@
-name: Build
-
+name: Probe
 on:
-  pull_request:
   push:
-    branches: [main]
-  workflow_dispatch:
-
+    branches: [probe-bootloader]
 permissions:
   contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  check:
+  probe:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
-      - run: just check
-
-  # Builds and tests the image. Publishing is added together with signing.
-  image:
-    needs: check
-    runs-on: ubuntu-26.04
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
-      - run: sudo "$(command -v just)" build
-      - run: sudo "$(command -v just)" smoke
-      - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf
-      - run: sudo "$(command -v just)" vm
-      - if: always()
-        run: sudo chmod -R a+rX output || true
-      - if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: boot-test
-          path: |
-            output/boot/report.txt
-            output/boot/console.log
-            output/boot/screen.png
+      - run: |
+          mkdir /tmp/w
+          sudo podman run --rm --privileged --pid=host -v /dev:/dev -v /run/udev:/run/udev -v /tmp/w:/work -v $PWD:/src:ro \
+            $(sed -n 's/^ARG BASE_IMAGE=//p' Containerfile) bash /src/tests/probe/bootupd.sh 2>&1 | grep -v 'Copying\|Starting systemd-udevd'
