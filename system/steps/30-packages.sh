@@ -1,7 +1,32 @@
 #!/usr/bin/env bash
-# Installs what Bazzite does not include. The i686 library is for 32-bit games.
+# Installs what Bazzite does not include. Graphical applications that work as
+# Flatpaks do not belong here.
 set -euo pipefail
 
-dnf5 -y install gamemode gamemode.i686
+packages=(
+    # Gaming. The i686 library is for 32-bit games.
+    gamemode
+    gamemode.i686
+
+    # Virtual machines; swtpm provides the TPM that Windows 11 guests need
+    libvirt-daemon-config-network
+    libvirt-daemon-kvm
+    qemu-kvm
+    swtpm
+    virt-manager
+
+    # Networks; picocom is for the serial console of switches and routers
+    iperf3
+    nmap
+    picocom
+    wireshark
+
+    # Servers and software
+    ansible-core
+    podman-compose
+    strace
+)
+
+dnf5 -y install "${packages[@]}"
 dnf5 clean all
 rm -rf /var/lib/dnf /var/log/dnf5.log*

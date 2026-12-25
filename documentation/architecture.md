@@ -118,10 +118,10 @@ installation. It cannot install RPMs, scripts or downloaded files.
 
 The browser stays a separate project. LUK OS consumes its releases:
 
-- **Format:** Flatpak is proposed for LUK OS, because the browser can then
-  update without a new OS image. Files under `/usr` are read-only, so a
-  self-updating RPM would not work here. An RPM still suits other Fedora systems.
-- **Preinstall:** the ISO contains the Flatpak, so it works without a network.
+- **Format:** an RPM, `frost-browser`, installed when the image is built. The
+  download is pinned to a version and SHA-256. New browser versions arrive with
+  OS updates. An RPM is used instead of a Flatpak because FROST's sleeping tabs
+  need to control its web processes from outside a Flatpak sandbox.
 - **Default browser:** a system-wide `mimeapps.list` sets the FROST desktop
   entry for `http`, `https` and `text/html`. The user's own choice in System
   Settings is stored in their home folder and takes priority.
@@ -129,10 +129,41 @@ The browser stays a separate project. LUK OS consumes its releases:
   Tauri documents. FROST must be tested on the RTX 4060.
 - Until a tested Linux build of FROST exists, development images ship Firefox.
 
+## IT and software work
+
+LUK OS is also meant for learning and doing systems, network and software work.
+
+| Need | Included |
+| --- | --- |
+| Virtual machines | virt-manager, libvirt, KVM, virtual TPM for Windows 11 guests |
+| Networks | Wireshark, nmap, tcpdump, mtr, iperf3, dig, WireGuard, serial console |
+| Servers | SSH client, remote desktop client, Ansible |
+| Software | git, podman, podman-compose, distrobox, gcc |
+
+Languages and project tools go into distrobox or podman containers, so they
+cannot break the system and can differ per project. Packet capture and virtual
+machine management ask for a password; users are not added to those groups
+silently.
+
 ## Security
 
-- SELinux enforcing and firewalld enabled, as in the base; tests check both.
+An audit of the base image on 25 December 2026 found these defaults:
+
+| Finding in the base | LUK OS |
+| --- | --- |
+| Firewall accepts connections to all ports above 1024, and SSH | Own zone that rejects incoming connections, except local device discovery. Steam streaming and KDE Connect have to be allowed by the user |
+| Any program can read another program's memory (`ptrace_scope = 0`) | Limited to a program's own children |
+| Split-lock protection turned off for game speed | Kernel default restored |
+| Image signatures checked only for Universal Blue's images | **Open:** the LUK OS key and rule come in Phase 2. Nothing is published before that |
+| SSH server off, SELinux enforcing, automatic updates on, package signatures checked | Kept |
+
+`tests/image/smoke.sh` fails the build if any of the finished rows changes. It
+reads configuration; a port scan of the running system follows in Phase 2.
+
+Further rules:
+
 - Secure Boot stays on. The base kernel is signed with Universal Blue's key,
   which the user enrolls once at the first boot.
 - Disk encryption (LUKS) is offered by the installer.
 - Third-party build actions are pinned to commits, the base image to a digest.
+- CI has read-only access to the repository until publishing needs more.

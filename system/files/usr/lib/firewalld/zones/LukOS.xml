@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<zone>
+  <short>LUK OS</short>
+  <description>Rejects incoming connections. Printers and other devices on the local network can still be discovered. Replies to outgoing connections are accepted.</description>
+  <service name="dhcpv6-client"/>
+  <service name="mdns"/>
+</zone>
