@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 FIRMWARE = Path("/usr/share/OVMF")
-TIMEOUT_SECONDS = 600
+TIMEOUT_SECONDS = 900
 # Time for the login screen to draw after its service has started.
 SETTLE_SECONDS = 20
 # These describe the NVIDIA GPU to containers, and the test machine has none.
@@ -44,13 +44,15 @@ def signed_in_arguments():
     )
 
 
-def guest_check_arguments(dual_boot):
+def guest_check_arguments(dual_boot, update):
     here = Path(__file__).parent
     script = (here / "guest_report.sh").read_text()
     if dual_boot:
         entry = (here.parent.parent / "installer" / "boot-entry.sh").read_text()
         script += f"LUKOS_BOOT_ENTRY={shlex.quote(entry)}\n"
         script += (here / "boot_order_report.sh").read_text()
+    if update:
+        script += "set -o pipefail\n" + (here / "update_report.sh").read_text()
     script += "echo finished yes\n"
     encoded = base64.b64encode(gzip.compress(script.encode(), mtime=0)).decode()
     unit = (
@@ -64,7 +66,7 @@ def guest_check_arguments(dual_boot):
     )
 
 
-def start(disk, output, chooser, desktop):
+def start(disk, output, chooser, desktop, update):
     snapshot = "off" if chooser else "on"
     boot_drive = []
     if chooser:
@@ -72,6 +74,9 @@ def start(disk, output, chooser, desktop):
             "-drive", f"if=none,id=boot,format=raw,readonly=on,file={chooser}",
             "-device", "virtio-blk-pci,drive=boot,bootindex=0",
         ]  # fmt: skip
+    update_drive = []
+    if update:
+        update_drive = ["-drive", f"if=virtio,format=raw,readonly=on,file={update}"]
     variables = output / "firmware-variables.fd"
     shutil.copy(FIRMWARE / "OVMF_VARS_4M.fd", variables)
     acceleration = "kvm" if os.access("/dev/kvm", os.W_OK) else "tcg"
@@ -87,6 +92,7 @@ def start(disk, output, chooser, desktop):
             "-drive", f"if=pflash,format=raw,file={variables}",
             "-drive", f"if=virtio,format=raw,snapshot={snapshot},file={disk}",
             *boot_drive,
+            *update_drive,
             "-nic", "user,model=virtio-net-pci",
             "-device", "virtio-vga,xres=1920,yres=1200",
             "-display", "none",
@@ -95,7 +101,7 @@ def start(disk, output, chooser, desktop):
             "-chardev", f"file,id=report,path={output}/report.txt",
             "-device", "virtserialport,chardev=report,name=lukos.report",
             "-monitor", f"unix:{output}/monitor.sock,server,nowait",
-            *guest_check_arguments(dual_boot=bool(chooser)),
+            *guest_check_arguments(dual_boot=bool(chooser), update=bool(update)),
             *(signed_in_arguments() if desktop else []),
         ]
     )  # fmt: skip
@@ -131,7 +137,7 @@ def wait_for_report(machine, report):
     return False
 
 
-def problems(report, dual_boot, desktop):
+def problems(report, arguments):
     lines = [line.partition(" ") for line in report.splitlines()]
     failed = {value for key, _, value in lines if key == "failed"}
     found = [f"unit failed: {unit}" for unit in failed - FAIL_WITHOUT_NVIDIA_GPU]
@@ -143,9 +149,17 @@ def problems(report, dual_boot, desktop):
         "firewall": "LukOS",
         "finished": "yes",
     }
-    if desktop:
+    if arguments.desktop:
         expected["desktop"] = "active"
-    if dual_boot:
+    if arguments.update:
+        expected |= {
+            "before-update": "first",
+            "after-update": "second",
+            "kept-by-update": "yes",
+            "after-rollback": "first",
+            "kept-by-rollback": "yes",
+        }
+    if arguments.dual_boot:
         expected |= {
             "efi-mount": "LUKOS-EFI",
             "mounted": "6 7 8",
@@ -174,13 +188,21 @@ def main():
     parser.add_argument(
         "--desktop", action="store_true", help="sign in and check the desktop"
     )
+    parser.add_argument(
+        "--update",
+        type=Path,
+        metavar="IMAGE",
+        help="update to the image on this disk and return to the first one",
+    )
     arguments = parser.parse_args()
 
     output = arguments.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     report = output / "report.txt"
 
-    machine = start(arguments.disk, output, arguments.dual_boot, arguments.desktop)
+    machine = start(
+        arguments.disk, output, arguments.dual_boot, arguments.desktop, arguments.update
+    )
     try:
         if wait_for_report(machine, report):
             time.sleep(SETTLE_SECONDS * (3 if arguments.desktop else 1))
@@ -191,7 +213,7 @@ def main():
 
     text = report.read_text(errors="replace") if report.exists() else ""
     print(text or "The machine sent no report. See console.log.")
-    found = problems(text, bool(arguments.dual_boot), arguments.desktop)
+    found = problems(text, arguments)
     for problem in found:
         print(f"FAIL  {problem}")
     sys.exit(1 if found else 0)

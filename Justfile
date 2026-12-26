@@ -5,8 +5,8 @@ default:
 
 # Lint and unit tests; needs shellcheck and python3
 check:
-    shellcheck system/build.sh system/steps/*.sh tests/image/*.sh tests/vm/install.sh tests/vm/dual_boot.sh installer/*.sh
-    shellcheck --shell=bash --exclude=SC1091,SC2154 tests/vm/guest_report.sh tests/vm/boot_order_report.sh
+    shellcheck system/build.sh system/steps/*.sh tests/image/*.sh tests/vm/install.sh tests/vm/dual_boot.sh tests/vm/update.sh installer/*.sh
+    shellcheck --shell=bash --exclude=SC1091,SC2154 tests/vm/guest_report.sh tests/vm/boot_order_report.sh tests/vm/update_report.sh
     python3 -m unittest discover -s tests
 
 # Run as root if you also want to run vm
@@ -22,6 +22,11 @@ vm:
     tests/vm/install.sh {{ image }} output/disk.raw
     tests/vm/boot.py output/disk.raw output/boot
     tests/vm/boot.py --desktop output/disk.raw output/desktop
+
+# Update an installed system and return to the previous version; needs root
+update:
+    tests/vm/install.sh {{ image }} output/disk.raw
+    tests/vm/update.sh {{ image }} output/disk.raw output/update
 
 # Install next to a stand-in for Windows and check that it is unchanged; needs root
 dual-boot:

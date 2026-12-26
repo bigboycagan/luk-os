@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [smoke, vm, dual-boot]
+        test: [smoke, vm, update, dual-boot]
     name: ${{ matrix.test }}
     runs-on: ubuntu-26.04
     timeout-minutes: 90
@@ -39,7 +39,7 @@ jobs:
       - if: matrix.test != 'smoke'
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 ovmf efi-shell-x64 mtools ntfs-3g imagemagick
+          sudo apt-get install -y qemu-system-x86 ovmf efi-shell-x64 mtools ntfs-3g imagemagick skopeo
       - run: sudo "$(command -v just)" build
       - run: sudo "$(command -v just)" ${{ matrix.test }}
       - if: always() && matrix.test != 'smoke'
