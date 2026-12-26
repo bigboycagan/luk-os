@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Store
+Name[tr]=Mağaza
+Comment=Find, install and remove applications
+Comment[tr]=Uygulama bul, kur ve kaldır
+Exec=lukos-store %u
+Icon=plasmadiscover
+Categories=Qt;System;PackageManager;
+Keywords=flatpak;flathub;install;remove;game;
+Keywords[tr]=flatpak;flathub;kur;kaldır;oyun;
+MimeType=x-scheme-handler/appstream;
+StartupNotify=true

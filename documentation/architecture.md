@@ -111,9 +111,11 @@ overclocking or voltage control.
 
 ## LUK Store
 
-A QML front end to libflatpak and AppStream metadata. Flathub is the only
-source by default. The Store shows each application's permissions before
-installation. It cannot install RPMs, scripts or downloaded files.
+A C++ and QML front end to libflatpak and AppStream metadata, in
+`applications/store`. Flathub is the only source, and only while its signature
+check is on. The Store shows each application's permissions before
+installation. It cannot install RPMs, scripts or downloaded files. Bazaar, the
+store in Bazzite, is removed.
 
 ## FROST Browser integration
 

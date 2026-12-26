@@ -35,5 +35,10 @@ packages=(
 )
 
 dnf5 -y install "${packages[@]}"
+# LUK Store takes its place. It opens no downloaded .flatpakref files, because
+# those can add sources that nobody checked.
+dnf5 -y remove bazaar krunner-bazaar
+sed -i '/Bazaar/d' /etc/xdg/mimeapps.list
+
 dnf5 clean all
 rm -rf /var/lib/dnf /var/log/dnf5.log*

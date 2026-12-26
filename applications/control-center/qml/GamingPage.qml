@@ -35,10 +35,10 @@ Page {
                     text: launcher.modelData.name
                 }
 
-                Label {
-                    color: Tokens.textSecondary
-                    text: i18n("Not installed")
+                QuietButton {
+                    text: i18n("Get it from the Store")
                     visible: launcher.file.length === 0
+                    onClicked: gaming.showInStore(launcher.modelData.files[0])
                 }
 
                 QuietButton {

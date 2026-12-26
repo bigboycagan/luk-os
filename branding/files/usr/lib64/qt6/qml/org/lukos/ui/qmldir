@@ -8,3 +8,9 @@ SearchField 1.0 SearchField.qml
 Slider 1.0 Slider.qml
 Segments 1.0 Segments.qml
 ToggleTile 1.0 ToggleTile.qml
+Page 1.0 Page.qml
+Card 1.0 Card.qml
+Note 1.0 Note.qml
+InfoRow 1.0 InfoRow.qml
+NavigationItem 1.0 NavigationItem.qml
+AccentButton 1.0 AccentButton.qml

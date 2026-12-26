@@ -1,0 +1,200 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "%1 update"
+msgid_plural "%1 updates"
+msgstr[0] "%1 güncelleme"
+
+msgid "%1 %"
+msgstr "%%1"
+
+msgid "%1 download, %2 on the disk"
+msgstr "%1 indirilecek, diskte %2"
+
+msgid "%1, checked by Flathub"
+msgstr "%1, Flathub tarafından doğrulandı"
+
+msgid "%1, not checked by Flathub: somebody else may have packaged it"
+msgstr "%1, Flathub tarafından doğrulanmadı: paketi başkası hazırlamış olabilir"
+
+msgid "Application to show, such as appstream:org.videolan.VLC"
+msgstr "Gösterilecek uygulama, örneğin appstream:org.videolan.VLC"
+
+msgid "Asking Flathub…"
+msgstr "Flathub'a soruluyor…"
+
+msgid "Back"
+msgstr "Geri"
+
+msgid "Can read all your files"
+msgstr "Bütün dosyalarını okuyabilir"
+
+msgid "Can read and change all your files"
+msgstr "Bütün dosyalarını okuyabilir ve değiştirebilir"
+
+msgid "Can read and change everything in your home folder"
+msgstr "Ev klasöründeki her şeyi okuyabilir ve değiştirebilir"
+
+msgid "Can read everything in your home folder"
+msgstr "Ev klasöründeki her şeyi okuyabilir"
+
+msgid "Can see what you type in other older applications"
+msgstr "Diğer eski uygulamalarda yazdıklarını görebilir"
+
+msgid "Can start programs outside its sandbox, so none of the limits hold it"
+msgstr "Korumalı alanının dışında program başlatabilir, yani hiçbir sınır onu tutmaz"
+
+msgid "Can talk to every other application and service"
+msgstr "Diğer bütün uygulama ve hizmetlerle konuşabilir"
+
+msgid "Can use all devices, such as cameras and USB sticks"
+msgstr "Kamera ve USB bellek gibi bütün aygıtları kullanabilir"
+
+msgid "Can use these folders: %1"
+msgstr "Şu klasörleri kullanabilir: %1"
+
+msgid "Close"
+msgstr "Kapat"
+
+msgid "Description"
+msgstr "Açıklama"
+
+msgid "Development"
+msgstr "Geliştirme"
+
+msgid "Discover"
+msgstr "Keşfet"
+
+msgid "Every day"
+msgstr "Günlük kullanım"
+
+msgid "Flathub does not list this application."
+msgstr "Bu uygulama Flathub listesinde yok."
+
+msgid "Flathub's signature check is turned off on this computer, so nothing is installed from it."
+msgstr "Bu bilgisayarda Flathub'ın imza denetimi kapalı, bu yüzden oradan hiçbir şey kurulmaz."
+
+msgid "Games"
+msgstr "Oyunlar"
+
+msgid "Getting the list of applications…"
+msgstr "Uygulama listesi alınıyor…"
+
+msgid "Graphics"
+msgstr "Grafik"
+
+msgid "Install"
+msgstr "Kur"
+
+msgid "Installed"
+msgstr "Kurulu"
+
+msgid "Installed version"
+msgstr "Kurulu sürüm"
+
+msgid "Internet"
+msgstr "İnternet"
+
+msgid "Keep"
+msgstr "Vazgeç"
+
+msgid "License"
+msgstr "Lisans"
+
+msgid "Not open source"
+msgstr "Açık kaynak değil"
+
+msgid "Nothing found for “%1”"
+msgstr "“%1” için sonuç bulunamadı"
+
+msgid "Nothing from the Store is installed yet."
+msgstr "Mağazadan henüz bir şey kurulmadı."
+
+msgid "Nothing outside its own space."
+msgstr "Kendi alanının dışında hiçbir şey."
+
+msgid "Open"
+msgstr "Aç"
+
+msgid "Open source, %1"
+msgstr "Açık kaynak, %1"
+
+msgid "Play"
+msgstr "Oyna"
+
+msgid "Plays sound and can use the microphone"
+msgstr "Ses çalar ve mikrofonu kullanabilir"
+
+msgid "Remove"
+msgstr "Kaldır"
+
+msgid "Remove %1? The files that it saved in your home folder stay."
+msgstr "%1 kaldırılsın mı? Ev klasörüne kaydettiği dosyalar kalır."
+
+msgid "Results"
+msgstr "Sonuçlar"
+
+msgid "Run networks and servers"
+msgstr "Ağ ve sunucu yönet"
+
+msgid "Search"
+msgstr "Ara"
+
+msgid "Size"
+msgstr "Boyut"
+
+msgid "Something went wrong."
+msgstr "Bir şeyler ters gitti."
+
+msgid "Sound and video"
+msgstr "Ses ve video"
+
+msgid "Store"
+msgstr "Mağaza"
+
+msgid "The list of applications is not here yet. It comes from Flathub, so this needs the internet."
+msgstr "Uygulama listesi henüz yok. Liste Flathub'dan geldiği için internet gerekir."
+
+msgid "There is no connection to Flathub. Check the internet connection."
+msgstr "Flathub'a bağlanılamıyor. İnternet bağlantısını denetle."
+
+msgid "Tools"
+msgstr "Araçlar"
+
+msgid "Try again"
+msgstr "Yeniden dene"
+
+msgid "Unknown developer"
+msgstr "Geliştirici bilinmiyor"
+
+msgid "Update"
+msgstr "Güncelle"
+
+msgid "Update all"
+msgstr "Tümünü güncelle"
+
+msgid "Uses game controllers"
+msgstr "Oyun kumandası kullanır"
+
+msgid "Uses the network"
+msgstr "Ağı kullanır"
+
+msgid "Waiting…"
+msgstr "Sırada bekliyor…"
+
+msgid "Website"
+msgstr "Web sitesi"
+
+msgid "What it may do"
+msgstr "Neler yapabilir"
+
+msgid "Work"
+msgstr "Ofis"
+
+msgid "Write software"
+msgstr "Yazılım geliştir"

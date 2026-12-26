@@ -62,3 +62,8 @@ void Gaming::open(const QString &desktopFile)
 {
     QProcess::startDetached(u"kstart"_s, {u"--application"_s, desktopFile});
 }
+
+void Gaming::showInStore(const QString &application)
+{
+    QProcess::startDetached(u"lukos-store"_s, {application});
+}

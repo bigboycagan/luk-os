@@ -77,7 +77,12 @@ for widget in launcher quicksettings; do
     check "${widget} speaks Turkish" test -s \
         "/usr/share/locale/tr/LC_MESSAGES/plasma_applet_org.lukos.${widget}.mo"
 done
-check "Control Center starts" env QT_QPA_PLATFORM=offscreen lukos-control-center --help
+for application in lukos-control-center lukos-store; do
+    check "${application} starts" env QT_QPA_PLATFORM=offscreen "${application}" --help
+done
+check "no second store" bash -c "! command -v bazaar plasma-discover"
+check "only Flathub is set up" test \
+    "$(find /etc/flatpak/remotes.d /usr/share/flatpak/remotes.d -name '*.flatpakrepo' -printf '%f ')" = "flathub.flatpakrepo "
 check "no first-run windows" test -z "$(ls -A /etc/skel/.config/autostart 2>/dev/null)"
 
 unsigned_repos() {

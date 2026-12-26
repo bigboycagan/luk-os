@@ -9,13 +9,16 @@ COPY branding /branding
 # Built on the same system that it will run on. Nothing else from here is kept.
 FROM ${BASE_IMAGE} AS applications
 RUN dnf5 --assumeyes --setopt=install_weak_deps=False install \
-    cmake gcc-c++ ninja-build kf6-ki18n-devel qt6-qtbase-devel qt6-qtdeclarative-devel
+    cmake gcc-c++ ninja-build appstream-qt-devel flatpak-devel kf6-ki18n-devel \
+    qt6-qtbase-devel qt6-qtdeclarative-devel
 COPY applications /applications
-RUN cmake -S /applications/control-center -B /tmp/build -G Ninja \
-        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
-    && cmake --build /tmp/build \
-    && ctest --test-dir /tmp/build --output-on-failure \
-    && DESTDIR=/out cmake --install /tmp/build --strip
+RUN set -e; for name in control-center store; do \
+        cmake -S "/applications/${name}" -B "/tmp/${name}" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr; \
+        cmake --build "/tmp/${name}"; \
+        ctest --test-dir "/tmp/${name}" --output-on-failure; \
+        DESTDIR=/out cmake --install "/tmp/${name}" --strip; \
+    done
 
 FROM ${BASE_IMAGE}
 

@@ -28,4 +28,7 @@ rm /etc/skel/.config/autostart/{bazzite-portal,steam}.desktop \
     /usr/share/applications/{bazzite-documentation,discourse,io.github.ublue_os.yafti_gtk}.desktop \
     /etc/profile.d/bazzite-neofetch.sh
 
+# Pins Bazzite's applications to the taskbar.
+rm /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/bazzite-pins.js
+
 gtk-update-icon-cache --force --quiet /usr/share/icons/hicolor

@@ -1,6 +1,5 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
-import org.lukos.ui
 
 FocusScope {
     id: root

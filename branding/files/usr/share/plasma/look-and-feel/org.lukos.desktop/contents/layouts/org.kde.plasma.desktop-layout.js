@@ -18,6 +18,7 @@ tasks.writeConfig("launchers", [
     "preferred://filemanager",
     "preferred://browser",
     "applications:steam.desktop",
+    "applications:org.lukos.store.desktop",
     "applications:org.kde.konsole.desktop",
 ]);
 

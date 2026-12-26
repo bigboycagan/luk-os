@@ -26,14 +26,9 @@ qt_add_qml_module(lukos-control-center
         src/updates.cpp src/updates.h
     QML_FILES
         qml/Main.qml
-        qml/Card.qml
         qml/GamingPage.qml
-        qml/InfoRow.qml
         qml/Meter.qml
-        qml/NavigationItem.qml
-        qml/Note.qml
         qml/OverviewPage.qml
-        qml/Page.qml
         qml/PerformancePage.qml
         qml/SecurityItem.qml
         qml/SecurityPage.qml

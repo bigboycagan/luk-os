@@ -64,16 +64,17 @@ class BrandingTest(unittest.TestCase):
     def test_every_widget_text_is_translated(self):
         widgets = (BRANDING / "files/usr/share/plasma/plasmoids").iterdir()
         sources = {f"plasma_applet_{widget.name}": widget for widget in widgets}
-        sources["lukos-control-center"] = APPLICATIONS / "control-center"
+        for name in ("control-center", "store"):
+            sources[f"lukos-{name}"] = APPLICATIONS / name
         for domain, folder in sources.items():
             files = [*folder.rglob("*.qml"), *folder.rglob("*.cpp")]
             source = "".join(path.read_text() for path in files)
-            texts = set(re.findall(r'i18n\("([^"]+)"', source))
+            texts = set(re.findall(r'i18np?\("([^"]+)"', source))
             for language in (BRANDING / "translations").iterdir():
                 catalogue = language / f"{domain}.po"
                 with self.subTest(catalogue=catalogue.name, language=language.name):
                     translated = re.findall(
-                        r'^msgid "(.+)"\nmsgstr ".+"$', catalogue.read_text(), re.MULTILINE
+                        r'^msgid "(.+)"\n(?:msgid_plural ".+"\n)?msgstr(?:\[0\])? ".+"$', catalogue.read_text(), re.MULTILINE
                     )
                     self.assertEqual(texts, set(translated))
 

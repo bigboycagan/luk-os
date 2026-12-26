@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import org.lukos.ui
 
 RowLayout {
     property alias name: name.text

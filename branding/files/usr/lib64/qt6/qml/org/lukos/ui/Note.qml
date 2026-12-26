@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import org.lukos.ui
 
 // Explanation in running text.
 Label {

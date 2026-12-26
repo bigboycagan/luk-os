@@ -113,8 +113,8 @@ msgstr "Veri yok"
 msgid "Not checked since the computer started."
 msgstr "Bilgisayar açıldığından beri denetlenmedi."
 
-msgid "Not installed"
-msgstr "Kurulu değil"
+msgid "Get it from the Store"
+msgstr "Mağazadan kur"
 
 msgid "Off"
 msgstr "Kapalı"

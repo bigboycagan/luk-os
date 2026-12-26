@@ -27,6 +27,7 @@ public:
     // Name of the first of these applications that is installed, or nothing.
     Q_INVOKABLE static QString installed(const QStringList &desktopFiles);
     Q_INVOKABLE static void open(const QString &desktopFile);
+    Q_INVOKABLE static void showInStore(const QString &application);
 
 Q_SIGNALS:
     void overlayChanged();

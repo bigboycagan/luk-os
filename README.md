@@ -24,7 +24,7 @@ with its own desktop components, applications and visual identity.
 | `Containerfile` | The OS image definition |
 | `system/` | Build steps that turn the base image into LUK OS |
 | `installer/` | Partitioning and installation next to Windows |
-| `applications/` | LUK OS applications; so far the Control Center |
+| `applications/` | LUK OS applications; the Control Center and the Store |
 | `branding/` | Design tokens, and the logo, wallpaper, boot, login and desktop themes made from them |
 | `tests/` | Unit tests, and smoke tests that run inside the built image |
 | `documentation/` | Architecture, decisions, risks, procedures |
