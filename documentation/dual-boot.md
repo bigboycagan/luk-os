@@ -74,13 +74,13 @@ Results so far, repeated by GitHub Actions for every change:
 
 | Test | Result |
 | --- | --- |
-| Existing partitions and their table entries unchanged by the installer on the USB image | under test |
-| The installer undoes its own partitions when the system is not signed with the right key | under test |
-| The installed, encrypted system starts from its own boot entry | under test |
+| Existing partitions and their table entries unchanged by the installer on the USB image | passed |
+| The installer undoes its own partitions when the system is not signed with the right key | passed |
+| The installed, encrypted system starts, and its desktop opens | passed |
 | The same after starting and using LUK OS | passed |
-| Windows starts from the menu by itself, through the firmware | under test |
-| LUK OS starts when it is chosen in the menu | under test |
-| Windows starts after the LUK OS partitions are deleted | under test |
+| Windows starts from the menu by itself, through the firmware | passed |
+| LUK OS starts when it is chosen in the menu | passed |
+| Windows starts after the LUK OS partitions are deleted | passed |
 | The menu with Secure Boot on and the key not confirmed | passed by hand in QEMU |
 | BitLocker with protection on | not tested |
 | Full disk, MBR disk and second installation refused | passed on disk files |

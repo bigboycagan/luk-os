@@ -116,6 +116,6 @@ jobs:
       - run: |
           cosign verify --new-bundle-format=false \
             --key system/files/etc/pki/containers/luk-os.pub "${SIGNED}"
-      - run: |
-          sudo skopeo copy --all --preserve-digests --authfile /run/containers/0/auth.json \
-            "docker://${SIGNED}" "docker://${REPOSITORY}:stable"
+      - env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .github/tag.sh "${REPOSITORY}" "${SIGNED#*@}" stable

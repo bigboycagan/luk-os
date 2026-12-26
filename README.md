@@ -7,9 +7,10 @@ a bootable container image derived from Bazzite (Fedora Atomic, KDE Plasma),
 with its own desktop components, applications and visual identity.
 
 **Status: in development.** LUK OS installs, starts, updates and rolls back in a
-virtual machine, checked for every change. It has not run on a real computer
-yet, its updates are not signed yet, and there is no release. Do not install it
-on a computer that you need. See the [roadmap](documentation/roadmap.md).
+virtual machine, checked for every change. Published images are signed, and an
+installed system accepts no others. It has not run on a real computer yet and
+there is no release. Do not install it on a computer that you need. See the
+[roadmap](documentation/roadmap.md).
 
 ## Read first
 
