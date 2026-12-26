@@ -50,6 +50,20 @@ partition with known files, and free space.
   and after a rollback.
 - With no free space, the installer stops without writing anything.
 
+Results so far, repeated by GitHub Actions for every change:
+
+| Test | Result |
+| --- | --- |
+| Existing partitions and their table entries unchanged by the installation | passed |
+| The same after starting and using LUK OS | passed |
+| Windows first, LUK OS last in the boot order after setting the entry twice | passed |
+| Full disk, MBR disk and second installation refused | passed on disk files |
+| Boot order after an update and after a rollback | not tested |
+| A real Windows 11 installation | not tested |
+
+The stand-in for Windows is its partition layout with test files, not Windows
+itself.
+
 These are followed by one run with a real Windows 11 installation in a virtual
 machine, then a separate physical disk, and only then the laptop.
 
