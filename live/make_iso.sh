@@ -18,25 +18,28 @@ RUN dnf --assumeyes --setopt=install_weak_deps=False install \
     dosfstools mtools policycoreutils squashfs-tools xorriso
 EOF
 
-# The labels are written here because a container image does not carry them.
-# Without labels the live system could only run with SELinux turned off.
+# A container image carries no SELinux labels, and without them the live system
+# could only run with SELinux turned off. They are written to a copy in which no
+# file has a second name: only one name of a file would get its label otherwise.
 podman run --rm --interactive --privileged \
-    --mount "type=image,source=${image},destination=/system,rw=true" \
+    --mount "type=image,source=${image},destination=/image" \
     --volume "$(dirname "${iso}"):/output" \
     localhost/lukos-iso-tools bash -euo pipefail -s "$(basename "${iso}")" <<'EOF'
-setfiles -F -r /system /system/etc/selinux/targeted/contexts/files/file_contexts /system
-
 work="$(mktemp -d -p /output)"
 trap 'rm -r "${work}"' EXIT
 mkdir -p "${work}/iso/boot" "${work}/iso/LiveOS"
-cp /system/usr/lib/modules/*/vmlinuz /system/usr/lib/modules/*/initramfs.img "${work}/iso/boot"
-cp -r /system/usr/lib/lukos-live/EFI "${work}/iso"
+system="${work}/system"
+cp --archive --no-preserve=links /image "${system}"
+setfiles -F -r "${system}" "${system}/etc/selinux/targeted/contexts/files/file_contexts" "${system}"
+
+cp "${system}"/usr/lib/modules/*/vmlinuz "${system}"/usr/lib/modules/*/initramfs.img "${work}/iso/boot"
+cp -r "${system}/usr/lib/lukos-live/EFI" "${work}/iso"
 
 truncate -s 32M "${work}/efi.img"
 mkfs.fat "${work}/efi.img" >/dev/null
 mcopy -s -i "${work}/efi.img" "${work}/iso/EFI" ::
 
-mksquashfs /system "${work}/iso/LiveOS/squashfs.img" -no-progress -comp zstd \
+mksquashfs "${system}" "${work}/iso/LiveOS/squashfs.img" -no-progress -comp zstd \
     -wildcards -e 'sysroot/*' 'ostree/*' 'boot/*' 'usr/lib/modules/*/initramfs.img'
 
 # One EFI partition serves both a USB stick and an optical drive.

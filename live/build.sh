@@ -26,6 +26,7 @@ printf '[Autologin]\nUser=luk\nSession=plasma\n' >/etc/sddm.conf.d/live.conf
 # Work on disks, and updates of a system that is gone after a restart.
 systemctl mask \
     bazzite-flatpak-manager.service bazzite-hardware-setup.service brew-setup.service \
+    ldconfig.service \
     dnf-makecache.timer fstrim.timer greenboot-healthcheck.service \
     greenboot-set-rollback-trigger.service lvm-devices-import.path \
     lvm-devices-import.service lvm2-monitor.service mdmonitor.service \
