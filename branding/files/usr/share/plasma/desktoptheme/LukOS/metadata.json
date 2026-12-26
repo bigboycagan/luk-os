@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "LUK OS" }],
+        "Description": "The taskbar and popups of LUK OS",
+        "EnabledByDefault": true,
+        "Id": "LukOS",
+        "License": "GPL-3.0-or-later",
+        "Name": "LUK OS",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "5.0"
+}

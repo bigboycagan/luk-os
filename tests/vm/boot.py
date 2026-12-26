@@ -150,7 +150,7 @@ def problems(report, arguments):
         "finished": "yes",
     }
     if arguments.desktop:
-        expected["desktop"] = "active"
+        expected |= {"desktop": "active", "widget-errors": "0"}
     if arguments.update:
         expected |= {
             "before-update": "first",
@@ -209,9 +209,10 @@ def main():
         if machine.poll() is None:
             monitor(output, f"screendump {output}/screen.png -f png")
             if arguments.desktop:
-                monitor(output, "sendkey meta_l")
-                time.sleep(5)
-                monitor(output, f"screendump {output}/launcher.png -f png")
+                for key, picture in (("meta_l", "launcher"), ("meta_l-a", "quick-settings")):
+                    monitor(output, f"sendkey {key}")
+                    time.sleep(5)
+                    monitor(output, f"screendump {output}/{picture}.png -f png")
     finally:
         stop(machine, output)
 

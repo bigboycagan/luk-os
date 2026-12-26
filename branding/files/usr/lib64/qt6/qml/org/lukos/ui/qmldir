@@ -5,3 +5,6 @@ Heading 1.0 Heading.qml
 PressArea 1.0 PressArea.qml
 QuietButton 1.0 QuietButton.qml
 SearchField 1.0 SearchField.qml
+Slider 1.0 Slider.qml
+Segments 1.0 Segments.qml
+ToggleTile 1.0 ToggleTile.qml

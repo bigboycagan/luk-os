@@ -14,6 +14,10 @@ if id test >/dev/null 2>&1; then
         sleep 2
     done
     echo "desktop ${desktop}"
+    sleep 20
+    errors=$(journalctl -b -o cat --no-pager _COMM=plasmashell | grep -F org.lukos | sort -u)
+    echo "widget-errors $(grep -c . <<<"${errors}")"
+    sed '/^$/d; s/^/log /' <<<"${errors}"
 fi
 echo "firewall $(firewall-cmd --get-default-zone)"
 echo "listening $(ss -Hltun | awk '{print $1 "/" $5}' | sort -u | paste -sd ' ')"

@@ -5,6 +5,7 @@ import re
 import subprocess
 import tempfile
 import unittest
+import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 BRANDING = Path(__file__).parent.parent / "branding"
@@ -39,6 +40,25 @@ class BrandingTest(unittest.TestCase):
         accent = TOKENS["color"]["accent"]
         expected = ",".join(str(int(accent[i : i + 2], 16)) for i in (1, 3, 5))
         self.assertIn(f"DecorationFocus={expected}\n", colours)
+
+    def test_plasma_theme_has_every_piece(self):
+        theme = self.root / "usr/share/plasma/desktoptheme/LukOS"
+        sides = ("top", "left", "right", "bottom")
+        corners = ("topleft", "topright", "bottomleft", "bottomright")
+        edges = [*sides, *corners]
+        surface = [f"{part}{edge}" for part in ("", "mask-", "shadow-") for edge in edges]
+        surface += ["center", "mask-center", *(f"hint-{side}-margin" for side in sides)]
+        tasks = [
+            f"{state}-{edge}"
+            for state in ("normal", "minimized", "hover", "focus", "attention", "progress")
+            for edge in [*edges, "center"]
+        ]
+        for path in theme.rglob("*.svg"):
+            with self.subTest(path=path.relative_to(theme)):
+                ids = [node.get("id") for node in ElementTree.parse(path).iter()]
+                ids = [name for name in ids if name]
+                self.assertEqual(len(ids), len(set(ids)))
+                self.assertLessEqual(set(tasks if path.stem == "tasks" else surface), set(ids))
 
     def test_pictures_are_copied_unchanged(self):
         name = "usr/share/plymouth/themes/lukos/watermark.png"

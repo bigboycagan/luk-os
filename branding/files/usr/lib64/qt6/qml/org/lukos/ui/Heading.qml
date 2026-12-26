@@ -2,7 +2,7 @@ import QtQuick
 
 Label {
     color: Tokens.textSecondary
-    font.letterSpacing: font.pixelSize * @type.caption.tracking@
+    font.letterSpacing: Tokens.captionSize * @type.caption.tracking@
     font.pixelSize: Tokens.captionSize
     font.weight: Font.DemiBold
 

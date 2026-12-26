@@ -13,6 +13,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import desktop_theme
+
 HERE = Path(__file__).parent
 TOKENS = json.loads((HERE / "tokens.json").read_text())
 BINARY = {".png", ".jpg"}
@@ -47,6 +49,7 @@ def main():
         else:
             destination.write_text(fill(source.read_text()))
         destination.chmod(0o644)
+    desktop_theme.draw(target)
 
 
 if __name__ == "__main__":

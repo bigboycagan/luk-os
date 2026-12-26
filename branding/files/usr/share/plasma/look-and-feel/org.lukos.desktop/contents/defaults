@@ -8,7 +8,7 @@ ColorScheme=LukOS
 Theme=breeze-dark
 
 [plasmarc][Theme]
-name=default
+name=LukOS
 
 [Wallpaper]
 Image=LukOS

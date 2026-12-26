@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "LUK OS" }],
+        "Category": "System Information",
+        "Description": "Network, sound, brightness, battery and performance",
+        "Icon": "configure",
+        "Id": "org.lukos.quicksettings",
+        "Name": "LUK Quick Settings"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

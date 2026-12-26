@@ -71,6 +71,8 @@ done
 for file in kdeglobals kscreenlockerrc kcm-about-distrorc; do
     check "${file} is ours" bash -c "! grep -qiE 'bazzite|vapor|convergence' /etc/xdg/${file}"
 done
+check "Plasma theme is LUK OS" grep -qx name=LukOS \
+    /usr/share/plasma/look-and-feel/org.lukos.desktop/contents/defaults
 check "no first-run windows" test -z "$(ls -A /etc/skel/.config/autostart 2>/dev/null)"
 
 unsigned_repos() {
