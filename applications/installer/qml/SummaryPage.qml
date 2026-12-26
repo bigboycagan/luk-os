@@ -42,7 +42,7 @@ Page {
         visible: root.disk.windows === true
 
         Note {
-            text: i18n("Nothing on its partitions changes, and the computer keeps starting Windows by default. LUK OS is added to the end of the boot menu.")
+            text: i18n("Nothing on its partitions changes. The computer asks at every start: Windows or LUK OS. If you choose nothing, Windows starts after 10 seconds.")
         }
     }
 

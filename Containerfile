@@ -10,7 +10,7 @@ COPY branding /branding
 FROM ${BASE_IMAGE} AS applications
 RUN dnf5 --assumeyes --setopt=install_weak_deps=False install \
     cmake gcc-c++ ninja-build appstream-qt-devel flatpak-devel kf6-ki18n-devel \
-    qt6-qtbase-devel qt6-qtdeclarative-devel
+    qt6-qtbase-devel qt6-qtdeclarative-devel cpio glibc-static
 COPY applications /applications
 RUN set -e; for name in control-center store; do \
         cmake -S "/applications/${name}" -B "/tmp/${name}" -G Ninja \
@@ -19,6 +19,12 @@ RUN set -e; for name in control-center store; do \
         ctest --test-dir "/tmp/${name}" --output-on-failure; \
         DESTDIR=/out cmake --install "/tmp/${name}" --strip; \
     done
+# See applications/start-windows/start-windows.c.
+RUN set -e; mkdir -p /tmp/start-windows /out/usr/lib/lukos; cd /tmp/start-windows; \
+    gcc -std=gnu11 -O2 -Wall -Wextra -Werror -static -s -o init /applications/start-windows/start-windows.c; \
+    touch --date=@0 init; \
+    echo init | cpio --quiet --create --format=newc --owner=0:0 --reproducible \
+        >/out/usr/lib/lukos/start-windows.img
 
 FROM ${BASE_IMAGE}
 

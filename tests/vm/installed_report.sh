@@ -20,5 +20,5 @@ names="$(for number in $(efibootmgr | sed -n 's/^BootOrder: //p' | tr , ' '); do
     efibootmgr | sed -nE "s/^Boot${number}\*? ([^\t]*).*/\1/p"
 done)"
 echo "first-boot $(head -1 <<<"${names}")"
-echo "last-boot $(tail -1 <<<"${names}")"
+echo "second-boot $(sed -n 2p <<<"${names}")"
 echo "luk-entries $(grep -cx 'LUK OS' <<<"${names}")"

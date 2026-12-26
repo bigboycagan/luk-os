@@ -66,7 +66,8 @@ as described in [dual-boot.md](dual-boot.md).
 3. If Secure Boot is on, it shows a code at the end. The next start shows a blue
    screen once: choose Enroll MOK, Continue, Yes, type the code, and Reboot. This
    makes the firmware accept the kernel, and Secure Boot stays on.
-4. Choose LUK OS in the firmware's boot menu. Windows stays the default.
+4. Choose LUK OS in the start menu. If you choose nothing, Windows starts after 10
+   seconds.
 
 If the installation fails or the download stops, the installer removes the
 partitions it had added. After a power cut it cannot; delete the partitions named

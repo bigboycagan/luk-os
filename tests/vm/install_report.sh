@@ -34,6 +34,4 @@ echo "installation-seconds $((SECONDS - start))"
 grep -hv '"download"' /run/refused /run/installed | sed 's/^/log /'
 echo "left-mounted $(findmnt --noheadings --output SOURCE | grep -cE '^/dev/(vda|mapper)')"
 
-# Stands in for choosing LUK OS in the firmware's boot menu.
-efibootmgr --quiet --bootnext "$(efibootmgr | sed -nE 's/^Boot([0-9A-F]{4})\*? LUK OS.*/\1/p')"
 efibootmgr | sed 's/^/log /'

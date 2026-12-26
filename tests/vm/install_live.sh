@@ -46,10 +46,19 @@ diff "${output}/windows-before.txt" "${output}/windows-installed.txt"
 echo "ok    Windows unchanged by the installation"
 
 "${here}/boot.py" "${disk}" "${output}/installed" --installed --variables "${output}/firmware.fd"
-echo "ok    LUK OS starts with its password, and Windows is first in the boot order"
+echo "ok    LUK OS starts from the start menu, with its password"
+
+"${here}/boot.py" "${disk}" "${output}/windows" --windows "LUK OS,Windows Boot Manager" \
+    --variables "${output}/firmware.fd"
+echo "ok    Windows starts from the start menu when no key is pressed"
 
 attach
 windows_state >"${output}/windows-booted.txt"
 detach
 diff "${output}/windows-before.txt" "${output}/windows-booted.txt"
 echo "ok    Windows unchanged after using LUK OS"
+
+sfdisk --quiet --delete "${disk}" 6 7 8
+"${here}/boot.py" "${disk}" "${output}/removed" --windows "Windows Boot Manager" \
+    --variables "${output}/firmware.fd"
+echo "ok    Windows starts after the LUK OS partitions are deleted"

@@ -30,7 +30,7 @@ Page {
         heading: i18n("How to start LUK OS")
 
         Note {
-            text: i18n("Take the stick out when the screen goes dark. Windows starts by default. To start LUK OS, open the boot menu of the computer, often with F12, and choose LUK OS. In Windows you can also use Settings > System > Recovery > Advanced startup > Use a device.")
+            text: i18n("Take the stick out when the screen goes dark. If Windows is on this computer, a menu asks at every start. Choose LUK OS with the arrow keys and Enter. If you choose nothing, Windows starts after 10 seconds. The computer restarts once on the way to Windows.")
         }
     }
 }

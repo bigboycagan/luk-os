@@ -32,8 +32,11 @@ windows_state() {
 }
 
 attach
-mkfs.fat -F 32 "${loop}p1" >/dev/null
-printf 'Windows Boot Manager\n' >"${output}/bootmgfw.efi"
+mkfs.fat -F 32 -s 1 "${loop}p1" >/dev/null
+# The stand-in for Windows itself: a program that says a line and stops.
+printf 'echo "STAND-IN FOR WINDOWS"\nsleep 5\nhalt\n' >"${output}/windows.cfg"
+grub-mkstandalone --format x86_64-efi --output "${output}/bootmgfw.efi" \
+    --modules="echo sleep halt" "boot/grub/grub.cfg=${output}/windows.cfg"
 export MTOOLS_SKIP_CHECK=1
 mmd -i "${loop}p1" ::EFI ::EFI/Microsoft ::EFI/Microsoft/Boot ::EFI/Boot
 mcopy -i "${loop}p1" "${output}/bootmgfw.efi" ::EFI/Microsoft/Boot/bootmgfw.efi

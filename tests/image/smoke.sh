@@ -46,6 +46,10 @@ check "updates must be signed" test "$(jq -r \
     '.transports.docker["ghcr.io/bigboycagan/luk-os-nvidia"][].type' /etc/containers/policy.json)" = sigstoreSigned
 check "signing key present" openssl pkey -pubin -in /etc/pki/containers/luk-os.pub -noout
 
+check "start menu can ask for Windows" grub2-script-check /usr/share/lukos/start-menu/menu.cfg \
+    /usr/lib/bootupd/grub2-static/configs.d/07_windows.cfg
+check "Windows can be started from the menu" test -s /usr/lib/lukos/start-windows.img
+
 check "firewall zone is LukOS" test "$(firewall-offline-cmd --get-default-zone)" = LukOS
 check "firewall opens no ports" test -z "$(firewall-offline-cmd --zone=LukOS --list-ports)"
 check "firewall allows only discovery" test \

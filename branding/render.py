@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draws the wallpaper and boot images from the design tokens.
 
-Run after changing the logo or the colours, and commit the result. Needs numpy
-and Pillow, which are not needed to build the OS image.
+Run after changing the logo or the colours, and commit the result. Needs numpy,
+Pillow and the Inter font, which are not needed to build the OS image.
 """
 
 import json
@@ -10,7 +10,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).parent
 SHARE = HERE / "files" / "usr" / "share"
@@ -19,6 +19,14 @@ COLOR = json.loads((HERE / "tokens.json").read_text())["color"]
 # The logo on a 64-unit square: an L whose corner is cut at 45 degrees.
 STEM = [(16, 8), (28, 8), (28, 41.2), (16, 53.2)]
 BASE = [(30.8, 44), (50, 44), (50, 56), (18.8, 56)]
+
+MENU_FONT = "/usr/share/fonts/rsms-inter-fonts/Inter-Medium.ttf"
+MENU_NAMES = {
+    "windows": "Windows",
+    "luk-os": "LUK OS",
+    "more-en": "More options",
+    "more-tr": "Diğer seçenekler",
+}
 
 
 def rgb(name):
@@ -90,12 +98,49 @@ def boot_images(directory):
         )
 
 
+def save_nine(image, corner, directory, name):
+    """Saves the nine pieces that GRUB builds a stretched picture from."""
+    width, height = image.size
+    left = top = corner
+    columns = {"w": (0, left), "": (left, width - left), "e": (width - left, width)}
+    rows = {"n": (0, top), "": (top, height - top), "s": (height - top, height)}
+    for row, (upper, lower) in rows.items():
+        for column, (start, end) in columns.items():
+            piece = image.crop((start, upper, end, lower))
+            piece.save(directory / f"{name}_{row + column or 'c'}.png")
+
+
+def start_menu_images(directory):
+    """The names are pictures because Secure Boot does not let GRUB load a font."""
+    logo_image(128).save(directory / "logo.png")
+
+    radius, scale = 16, 8
+    size = radius * 2 + 1
+    row = Image.new("RGBA", (size * scale, size * scale), (*rgb("surfaceRaised"), 0))
+    ImageDraw.Draw(row).rounded_rectangle(
+        (0, 0, size * scale - 1, size * scale - 1), radius * scale, fill=rgb("surfaceRaised")
+    )
+    save_nine(row.resize((size, size), Image.LANCZOS), radius, directory, "selected")
+
+    dot = Image.new("RGBA", (6 * scale, 6 * scale), (*rgb("accent"), 0))
+    ImageDraw.Draw(dot).ellipse((0, 0, 6 * scale - 1, 6 * scale - 1), fill=rgb("accent"))
+    dot.resize((6, 6), Image.LANCZOS).save(directory / "tick.png")
+    Image.new("RGBA", (6, 6)).save(directory / "center.png")
+
+    font = ImageFont.truetype(MENU_FONT, 28)
+    for name, text in MENU_NAMES.items():
+        image = Image.new("RGBA", (480, 40), (*rgb("text"), 0))
+        ImageDraw.Draw(image).text((4, 20), text, font=font, fill=rgb("text"), anchor="lm")
+        image.save(directory / f"icons/{name}.png")
+
+
 def main():
     icon = SHARE / "icons/hicolor/scalable/apps/luk-os-logo.svg"
     icon.write_text(logo_svg(COLOR["text"], COLOR["accent"]))
     images = SHARE / "wallpapers/LukOS/contents/images"
     wallpaper(3840, 2400).save(images / "3840x2400.jpg", quality=99, subsampling=0)
     boot_images(SHARE / "plymouth/themes/lukos")
+    start_menu_images(SHARE / "lukos/start-menu")
 
 
 if __name__ == "__main__":

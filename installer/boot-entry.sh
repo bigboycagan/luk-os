@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Adds LUK OS to the firmware boot menu, after everything that is already there.
-# Windows stays the default. Usage: boot-entry.sh DISK      (root, started in EFI mode)
+# Puts LUK OS first in the firmware boot order, and keeps everything else as it is.
+# Its start menu then asks: Windows or LUK OS. If LUK OS is deleted, the firmware
+# goes on to the next entry. Usage: boot-entry.sh DISK      (root, started in EFI mode)
 set -euo pipefail
 
 disk="$1"
@@ -27,14 +28,14 @@ if [[ -z "${before}" ]]; then
     exit 1
 fi
 
-# --create-only leaves the boot order alone; plain --create would put LUK OS first.
+# --create-only leaves the boot order alone, so that it changes in one checked step.
 efibootmgr --quiet --create-only --disk "${disk}" --part "${number}" \
     --label "${label}" --loader '\EFI\fedora\shimx64.efi'
 new="$(entry)"
-efibootmgr --quiet --bootorder "${before},${new}"
+efibootmgr --quiet --bootorder "${new},${before}"
 
-if [[ "$(boot_order)" != "${before},${new}" ]]; then
+if [[ "$(boot_order)" != "${new},${before}" ]]; then
     echo "the firmware did not keep the boot order" >&2
     exit 1
 fi
-echo "Added ${label} to the end of the boot menu."
+echo "Added ${label} to the start of the boot order."

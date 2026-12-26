@@ -13,6 +13,7 @@ errors are written as one JSON object per line.
 import json
 import re
 import secrets
+import shutil
 import signal
 import subprocess
 import sys
@@ -140,6 +141,7 @@ class Installation:
         self.disk = choices["disk"]
         self.target = Path(tempfile.mkdtemp(prefix="lukos-install.", dir="/run"))
         self.mapping = None
+        self.root = None
         self.created = {}
 
     def partition_disk(self):
@@ -178,6 +180,7 @@ class Installation:
             root = f"/dev/mapper/{self.mapping}"
         run("mkfs.btrfs", "-q", "-f", "-L", "LUKOS-ROOT", root)
 
+        self.root = root
         run("mount", root, self.target)
         (self.target / "boot").mkdir()
         run("mount", boot, self.target / "boot")
@@ -226,9 +229,26 @@ class Installation:
             raise Failed("system", "the LUK OS EFI partition is not mounted")
         run("bootupctl", "backend", "install", "--component", "EFI", "--src-root", "/",
             "--write-uuid", "--device", self.disk, self.target)  # fmt: skip
-        # The fallback loader would add an entry at the front of the boot menu,
-        # before Windows.
+        # The fallback loader would add a second entry to the boot menu.
         run("rm", "-r", self.target / "boot/efi/EFI/BOOT")
+
+    def add_windows(self):
+        """Makes the start menu ask, on a computer whose firmware knows Windows."""
+        if not re.search(r"^Boot[0-9A-F]{4}\*? Windows Boot Manager\b", run("efibootmgr"), re.M):
+            return
+        folder = self.target / "boot/start-menu"
+        shutil.copytree(self.system / "usr/share/lukos/start-menu", folder)
+        language = self.choices["language"].partition("_")[0]
+        shutil.copyfile(folder / f"icons/more-{language}.png", folder / "icons/more.png")
+        greenboot = "usr/lib/bootupd/grub2-static/configs.d/08_greenboot.cfg"
+        shutil.copyfile(self.system / greenboot, folder / "greenboot.cfg")
+        kernels = list(self.system.glob("usr/lib/modules/*/vmlinuz"))
+        if len(kernels) != 1:
+            raise Failed("system", "expected exactly one kernel")
+        # Copies, so that no update of LUK OS can stop Windows from starting.
+        shutil.copyfile(kernels[0], folder / "vmlinuz")
+        image = self.system / "usr/lib/lukos/start-windows.img"
+        shutil.copyfile(image, folder / "start-windows.img")
 
     def personalise(self):
         choices, etc = self.choices, self.system / "etc"
@@ -275,8 +295,11 @@ class Installation:
     def close(self):
         """Lets go of the disk. Errors matter: they mean data was not written."""
         run("sync")
-        if subprocess.run(["mountpoint", "-q", self.target], check=False).returncode == 0:
-            run("umount", "--recursive", self.target)
+        # bootc can leave a second mount of the new system behind, so this looks for
+        # the device and not only for the place where it was mounted.
+        mounted = ["findmnt", "--source", self.root or "none"]
+        if subprocess.run(mounted, stdout=subprocess.DEVNULL, check=False).returncode == 0:
+            run("umount", "--all-targets", "--recursive", self.root)
         if self.mapping:
             run("cryptsetup", "close", self.mapping)
             self.mapping = None
@@ -326,11 +349,15 @@ def install(choices):
         installation.copy_system(size)
         report(step="settings")
         installation.install_bootloader()
+        installation.add_windows()
         installation.personalise()
         installation.close()
-    except BaseException:
+    except BaseException as reason:
         report(step="undo")
-        installation.undo()
+        try:
+            installation.undo()
+        except Exception as failure:
+            raise Failed("undo", f"{failure}\nafter: {reason}") from failure
         raise
     # From here on the installed system is complete, so nothing is undone.
     report(step="boot")

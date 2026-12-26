@@ -10,6 +10,7 @@ import argparse
 import base64
 import gzip
 import os
+import re
 import shlex
 import shutil
 import socket
@@ -80,7 +81,8 @@ def guest_check_arguments(update, live, install, installed):
 
 def start(output, arguments):
     live = arguments.live
-    snapshot = "off" if live or arguments.installed else "on"
+    kept = live or arguments.installed or arguments.windows
+    snapshot = "off" if kept else "on"
     boot_drive = []
     if live:
         boot_drive = [
@@ -93,7 +95,7 @@ def start(output, arguments):
         update_drive = ["-drive", f"if=virtio,format=raw,readonly=on,file={arguments.update}"]
     # Holds the boot menu, so the installed system has to find the same one.
     variables = arguments.variables or output / "firmware-variables.fd"
-    if not arguments.installed:
+    if not arguments.installed and not arguments.windows:
         shutil.copy(FIRMWARE / "OVMF_VARS_4M.fd", variables)
     acceleration = "kvm" if os.access("/dev/kvm", os.W_OK) else "tcg"
     print(f"acceleration: {acceleration}")
@@ -166,6 +168,37 @@ def unlock(machine, output, report):
             monitor(output, f"sendkey {key}", settle=0.3)
 
 
+def firmware_starts(output):
+    """The names that the firmware says it starts, in order."""
+    log = output / "console.log"
+    text = log.read_text(errors="replace") if log.exists() else ""
+    return re.findall(r'BdsDxe: starting Boot[0-9A-F]{4} "([^"]*)"', text)
+
+
+def choose_luk_os(output):
+    """Windows is chosen already in the start menu, and LUK OS is below it."""
+    for _ in range(60):
+        time.sleep(1)
+        if "LUK OS" in firmware_starts(output):
+            break
+    time.sleep(4)
+    monitor(output, f"screendump {output}/menu.png -f png")
+    monitor(output, "sendkey down", settle=0.5)
+    monitor(output, "sendkey ret")
+
+
+def check_windows_starts(machine, output, expected):
+    """Touches no key. The stand-in for Windows switches the machine off."""
+    try:
+        machine.wait(timeout=120)
+    except subprocess.TimeoutExpired:
+        monitor(output, f"screendump {output}/screen.png -f png")
+    started = firmware_starts(output)
+    said = "STAND-IN FOR WINDOWS" in (output / "console.log").read_text(errors="replace")
+    print(f"started by the firmware: {started}, Windows ran: {said}")
+    return [] if said and started == expected else [f"started: expected {expected} and Windows"]
+
+
 def problems(report, arguments):
     lines = [line.partition(" ") for line in report.splitlines()]
     failed = {value for key, _, value in lines if key == "failed"}
@@ -224,8 +257,8 @@ def problems(report, arguments):
             "language": "tr_TR.UTF-8",
             "time-zone": "Europe/Istanbul",
             "updates-from": "ghcr.io/bigboycagan/luk-os-nvidia:stable containerPolicy",
-            "first-boot": "Windows Boot Manager",
-            "last-boot": "LUK OS",
+            "first-boot": "LUK OS",
+            "second-boot": "Windows Boot Manager",
             "luk-entries": "1",
         }
     for key, value in expected.items():
@@ -265,6 +298,11 @@ def main():
         "--installed", action="store_true", help="start the system that --install made"
     )
     parser.add_argument(
+        "--windows",
+        metavar="NAMES",
+        help="press nothing, and expect the firmware to start these, and Windows to run",
+    )
+    parser.add_argument(
         "--variables", type=Path, metavar="FILE", help="keep the firmware's settings here"
     )
     arguments = parser.parse_args()
@@ -275,9 +313,19 @@ def main():
     report = output / "report.txt"
 
     machine = start(output, arguments)
+    if arguments.windows:
+        try:
+            found = check_windows_starts(machine, output, arguments.windows.split(","))
+        finally:
+            stop(machine, output)
+        for problem in found:
+            print(f"FAIL  {problem}")
+        sys.exit(1 if found else 0)
+
     timeout = INSTALL_TIMEOUT_SECONDS if arguments.install else TIMEOUT_SECONDS
     try:
         if arguments.installed:
+            choose_luk_os(output)
             unlock(machine, output, report)
         if wait_for_report(machine, report, timeout):
             time.sleep(SETTLE_SECONDS * (3 if arguments.desktop else 1))

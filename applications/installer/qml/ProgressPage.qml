@@ -18,6 +18,7 @@ Page {
             network: i18n("LUK OS could not be reached. Check the internet connection and try again."),
             download: i18n("The download stopped. Check the internet connection and try again."),
             signature: i18n("The downloaded system does not carry the LUK OS signature, so it was not installed."),
+            undo: i18n("The installation failed, and the new LUK OS partitions could not be removed. Restart, delete them in Disk Management and try again."),
             "boot-entry": i18n("LUK OS is installed, but it could not be added to the boot menu."),
             "secure-boot": i18n("LUK OS is installed, but its key could not be prepared for Secure Boot. It will not start until that is done.")
         })

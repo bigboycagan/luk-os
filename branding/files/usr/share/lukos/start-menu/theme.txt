@@ -1,0 +1,46 @@
+# The menu that asks for Windows or LUK OS at every start.
+#
+# Secure Boot lets GRUB use only the font inside its signed program, so the names
+# are pictures, drawn by branding/render.py. GRUB still writes the names after the
+# pictures, in the colour of what is behind them. One dot goes out every
+# second until Windows starts.
+title-text: ""
+desktop-color: "@color.background@"
+
++ image {
+    left = 50%-64
+    top = 24%
+    file = "logo.png"
+}
+
++ boot_menu {
+    left = 50%-320
+    top = 24%+200
+    width = 640
+    height = 300
+    item_font = "Unifont Regular 16"
+    item_color = "@color.background@"
+    selected_item_color = "@color.surfaceRaised@"
+    selected_item_pixmap_style = "selected_*.png"
+    # The chosen row reaches 16 pixels past its item on every side.
+    item_height = 40
+    item_padding = 0
+    item_spacing = 40
+    icon_width = 480
+    icon_height = 40
+    scrollbar = false
+}
+
++ circular_progress {
+    id = "__timeout__"
+    left = 50%-28
+    top = 24%+500
+    width = 56
+    height = 56
+    num_ticks = 10
+    # A full circle is 256. This starts at the top.
+    start_angle = -64
+    ticks_disappear = true
+    center_bitmap = "center.png"
+    tick_bitmap = "tick.png"
+}

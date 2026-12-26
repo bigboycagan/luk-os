@@ -153,8 +153,8 @@ msgstr "Disk başka bir bilgisayara takılsa bile bu şifre olmadan dosyaların�
 msgid "Not finished"
 msgstr "Tamamlanmadı"
 
-msgid "Nothing on its partitions changes, and the computer keeps starting Windows by default. LUK OS is added to the end of the boot menu."
-msgstr "Bölümlerinde hiçbir şey değişmez ve bilgisayar varsayılan olarak Windows'u açmaya devam eder. LUK OS açılış menüsünün sonuna eklenir."
+msgid "Nothing on its partitions changes. The computer asks at every start: Windows or LUK OS. If you choose nothing, Windows starts after 10 seconds."
+msgstr "Bölümlerinde hiçbir şey değişmez. Bilgisayar her açılışta Windows mu LUK OS mu diye sorar. Seçim yapmazsan 10 saniye sonra Windows açılır."
 
 msgid "Off"
 msgstr "Kapalı"
@@ -201,8 +201,8 @@ msgstr "Önce BitLocker kurtarma anahtarını sakla. Sonra Windows'ta Disk Yöne
 msgid "Starting…"
 msgstr "Başlatılıyor…"
 
-msgid "Take the stick out when the screen goes dark. Windows starts by default. To start LUK OS, open the boot menu of the computer, often with F12, and choose LUK OS. In Windows you can also use Settings > System > Recovery > Advanced startup > Use a device."
-msgstr "Ekran kararınca USB belleği çıkar. Bilgisayar varsayılan olarak Windows'u açar. LUK OS'u açmak için açılış menüsüne gir (çoğu bilgisayarda F12) ve LUK OS'u seç. Windows'ta Ayarlar > Sistem > Kurtarma > Gelişmiş başlangıç > Cihaz kullan yolunu da kullanabilirsin."
+msgid "Take the stick out when the screen goes dark. If Windows is on this computer, a menu asks at every start. Choose LUK OS with the arrow keys and Enter. If you choose nothing, Windows starts after 10 seconds. The computer restarts once on the way to Windows."
+msgstr "Ekran kararınca USB belleği çıkar. Bu bilgisayarda Windows varsa her açılışta bir menü sorar. LUK OS'u ok tuşları ve Enter ile seç. Seçim yapmazsan 10 saniye sonra Windows açılır. Windows'a geçerken bilgisayar bir kez yeniden başlar."
 
 msgid "The download stopped. Check the internet connection and try again."
 msgstr "İndirme yarıda kaldı. İnternet bağlantısını kontrol edip yeniden dene."
@@ -212,6 +212,9 @@ msgstr "İndirilen sistemde LUK OS imzası yok, bu yüzden kurulmadı."
 
 msgid "The passwords are not the same."
 msgstr "Parolalar aynı değil."
+
+msgid "The installation failed, and the new LUK OS partitions could not be removed. Restart, delete them in Disk Management and try again."
+msgstr "Kurulum tamamlanmadı ve yeni LUK OS bölümleri silinemedi. Yeniden başlat, bölümleri Disk Yönetimi'nden sil ve tekrar dene."
 
 msgid "The system is downloaded now, about 5 GB. Connect to the internet and plug in the charger. The free space is written to as soon as you choose Install."
 msgstr "Sistem şimdi indirilecek, yaklaşık 5 GB. İnternete bağlan ve şarj aletini tak. Kur'u seçtiğin anda boş alana yazılmaya başlanır."
