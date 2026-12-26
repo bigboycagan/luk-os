@@ -142,8 +142,17 @@ def problems(report, arguments):
     failed = {value for key, _, value in lines if key == "failed"}
     found = [f"unit failed: {unit}" for unit in failed - FAIL_WITHOUT_NVIDIA_GPU]
     values = {key: value for key, _, value in lines}
+    # An update test starts several times, and a unit may fail in only one.
+    boots = []
+    for key, _, value in lines:
+        if key == "state":
+            boots.append([value, "running"])
+        elif key == "failed" and boots:
+            boots[-1][1] = "degraded"
+    found += [f"state: expected {should}, got {state}" for state, should in boots if state != should]
+    if not boots:
+        found.append("state: not reported")
     expected = {
-        "state": "degraded" if failed else "running",
         "selinux": "Enforcing",
         "login": "active",
         "firewall": "LukOS",
@@ -213,6 +222,7 @@ def main():
                     monitor(output, f"sendkey {key}")
                     time.sleep(5)
                     monitor(output, f"screendump {output}/{picture}.png -f png")
+                    monitor(output, "sendkey esc")
     finally:
         stop(machine, output)
 

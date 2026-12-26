@@ -15,3 +15,6 @@ toolBarFont=@type.family@,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 # Konsole reads this from here because its own file belongs to its package.
 [Desktop Entry]
 DefaultProfile=LukOS.profile
+
+[WM]
+activeFont=@type.family@,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1
