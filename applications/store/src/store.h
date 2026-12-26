@@ -16,7 +16,7 @@ class Store : public QObject
     QML_ELEMENT
 
     Q_PROPERTY(bool ready READ ready NOTIFY catalogueChanged)
-    Q_PROPERTY(bool refreshing MEMBER m_refreshing NOTIFY catalogueChanged)
+    Q_PROPERTY(bool refreshing READ refreshing NOTIFY catalogueChanged)
     // Summaries with version, size and update added, sorted by name.
     Q_PROPERTY(QVariantList installed MEMBER m_installed NOTIFY installedChanged)
     // Application → progress from 0 to 1, or -1 while it waits.
@@ -28,6 +28,7 @@ public:
     ~Store() override;
 
     bool ready() const { return m_catalogue.isLoaded(); }
+    bool refreshing() const { return m_refreshing || m_catalogue.isLoading(); }
 
     Q_INVOKABLE QVariantList search(const QString &text) const { return m_catalogue.search(text); }
     Q_INVOKABLE QVariantList category(const QString &name) const { return m_catalogue.category(name); }

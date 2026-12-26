@@ -148,11 +148,12 @@ std::expected<bool, QString> refreshCatalogue()
             return false;
         }
     }
-    gboolean changed = false;
-    if (!flatpak_installation_update_appstream_sync(installation->get(), Source, nullptr, &changed, nullptr, &error.error)) {
+    // Flatpak does not say whether the list changed when its helper stores it,
+    // which is what happens for everyone but root.
+    if (!flatpak_installation_update_appstream_sync(installation->get(), Source, nullptr, nullptr, nullptr, &error.error)) {
         return error.text();
     }
-    return changed;
+    return true;
 }
 
 std::expected<Offer, QString> offer(const QString &id)

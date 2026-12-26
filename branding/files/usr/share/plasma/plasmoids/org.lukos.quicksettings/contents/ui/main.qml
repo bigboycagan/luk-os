@@ -106,4 +106,6 @@ PlasmoidItem {
     fullRepresentation: QuickSettings {
         controls: root
     }
+
+    Component.onCompleted: Plasmoid.activationTogglesExpanded = true
 }

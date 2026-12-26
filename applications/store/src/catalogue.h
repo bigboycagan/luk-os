@@ -17,6 +17,7 @@ public:
 
     void load();
     bool isLoaded() const { return m_loaded; }
+    bool isLoading() const { return m_next != nullptr; }
 
     QVariantList search(const QString &text) const;
     QVariantList category(const QString &name) const;

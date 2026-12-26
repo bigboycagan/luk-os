@@ -33,7 +33,7 @@ QList<Installed> installed();
 std::expected<QStringList, QString> updates();
 
 // Downloads the list of applications when there is none or it is a day old.
-// The value says whether it changed.
+// The value says whether it downloaded one.
 std::expected<bool, QString> refreshCatalogue();
 
 struct Offer {
