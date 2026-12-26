@@ -12,6 +12,7 @@ QtObject {
     readonly property color textSecondary: "@color.textSecondary@"
     readonly property color accent: "@color.accent@"
     readonly property color textOnAccent: "@color.onAccent@"
+    readonly property color success: "@color.success@"
     readonly property color warning: "@color.warning@"
     readonly property color error: "@color.error@"
 

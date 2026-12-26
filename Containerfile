@@ -6,6 +6,17 @@ FROM scratch AS source
 COPY system /system
 COPY branding /branding
 
+# Built on the same system that it will run on. Nothing else from here is kept.
+FROM ${BASE_IMAGE} AS applications
+RUN dnf5 --assumeyes --setopt=install_weak_deps=False install \
+    cmake gcc-c++ ninja-build kf6-ki18n-devel qt6-qtbase-devel qt6-qtdeclarative-devel
+COPY applications /applications
+RUN cmake -S /applications/control-center -B /tmp/build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    && cmake --build /tmp/build \
+    && ctest --test-dir /tmp/build --output-on-failure \
+    && DESTDIR=/out cmake --install /tmp/build --strip
+
 FROM ${BASE_IMAGE}
 
 ARG LUKOS_VERSION=0.1.0-dev
@@ -21,6 +32,8 @@ LABEL org.opencontainers.image.title="LUK OS" \
     org.opencontainers.image.vendor="${IMAGE_VENDOR}" \
     io.artifacthub.package.logo-url="" \
     io.artifacthub.package.readme-url="https://raw.githubusercontent.com/${IMAGE_VENDOR}/luk-os/main/README.md"
+
+COPY --from=applications /out/usr /usr
 
 RUN --mount=type=bind,from=source,source=/,target=/ctx \
     --mount=type=tmpfs,target=/tmp \

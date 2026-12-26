@@ -88,9 +88,10 @@ wallpaper and colours.
 
 ## LUK Control Center
 
-An unprivileged QML application, plus `lukos-settingsd`, a system D-Bus service.
-The service exposes a short list of named operations, each with its own polkit
-action. It never accepts a command line or file path to run.
+An unprivileged C++ and QML application in `applications/control-center`. It has
+no service of its own with extra rights. Changes go through services that the
+base already ships, each with its own polkit rules: `uupd.service` for updates,
+`rpm-ostree` for returning to the previous version, `tuned` and `cardwire`.
 
 | Area | Source |
 | --- | --- |
@@ -98,8 +99,8 @@ action. It never accepts a command line or file path to run.
 | NVIDIA use, memory, temperature | NVML, loaded at run time; a missing driver is a normal state |
 | GPU mode | `cardwire`, which Bazzite uses for GPU switching on this image |
 | Performance modes | `tuned` through its power-profiles interface: power-saver, balanced, performance |
-| System updates and rollback | `bootc status`, `bootc upgrade`, `rpm-ostree` history |
-| Applications | libflatpak |
+| System updates and rollback | `rpm-ostree status`, `uupd.service`, `rpm-ostree rollback` |
+| Game overlay | one file in `~/.config/environment.d`, removed when turned off |
 
 Reading GPU data can wake a sleeping NVIDIA GPU and cost battery. Control
 Center reads the kernel's runtime power state first and does not query NVML

@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 BRANDING = Path(__file__).parent.parent / "branding"
+APPLICATIONS = BRANDING.parent / "applications"
 TOKENS = json.loads((BRANDING / "tokens.json").read_text())
 
 
@@ -31,7 +32,7 @@ class BrandingTest(unittest.TestCase):
                 self.assertNotRegex(text, r"@[A-Za-z.]+@")
 
     def test_no_colour_is_written_by_hand(self):
-        for path in (BRANDING / "files").rglob("*.qml"):
+        for path in [*(BRANDING / "files").rglob("*.qml"), *APPLICATIONS.rglob("*.qml")]:
             with self.subTest(path=path.name):
                 self.assertNotRegex(path.read_text(), r"#[0-9A-Fa-f]{6}")
 
@@ -61,11 +62,15 @@ class BrandingTest(unittest.TestCase):
                 self.assertLessEqual(set(tasks if path.stem == "tasks" else surface), set(ids))
 
     def test_every_widget_text_is_translated(self):
-        for widget in (BRANDING / "files/usr/share/plasma/plasmoids").iterdir():
-            source = "".join(path.read_text() for path in widget.rglob("*.qml"))
+        widgets = (BRANDING / "files/usr/share/plasma/plasmoids").iterdir()
+        sources = {f"plasma_applet_{widget.name}": widget for widget in widgets}
+        sources["lukos-control-center"] = APPLICATIONS / "control-center"
+        for domain, folder in sources.items():
+            files = [*folder.rglob("*.qml"), *folder.rglob("*.cpp")]
+            source = "".join(path.read_text() for path in files)
             texts = set(re.findall(r'i18n\("([^"]+)"', source))
             for language in (BRANDING / "translations").iterdir():
-                catalogue = language / f"plasma_applet_{widget.name}.po"
+                catalogue = language / f"{domain}.po"
                 with self.subTest(catalogue=catalogue.name, language=language.name):
                     translated = re.findall(
                         r'^msgid "(.+)"\nmsgstr ".+"$', catalogue.read_text(), re.MULTILINE

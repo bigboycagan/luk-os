@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Control Center
+Name[tr]=Denetim Merkezi
+Comment=System, performance, gaming, updates and security
+Comment[tr]=Sistem, performans, oyun, güncelleme ve güvenlik
+Exec=lukos-control-center
+Icon=luk-os-logo
+Categories=Qt;System;Settings;
+Keywords=GPU;update;rollback;performance;MangoHud;
+Keywords[tr]=ekran kartı;güncelleme;geri al;performans;MangoHud;
+StartupNotify=true

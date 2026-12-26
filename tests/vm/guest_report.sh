@@ -16,9 +16,12 @@ if id test >/dev/null 2>&1; then
     echo "desktop ${desktop}"
     sleep 20
     # Stays on the screen for the picture that boot.py takes.
-    runuser -u test -- env "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u test)/bus" \
+    as_test=(runuser -u test -- env "XDG_RUNTIME_DIR=/run/user/$(id -u test)")
+    "${as_test[@]}" systemd-run --user --quiet lukos-control-center
+    "${as_test[@]}" "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u test)/bus" \
         notify-send --expire-time=0 --app-name="LUK OS" "Notification" "This is how one looks."
-    errors=$(journalctl -b -o cat --no-pager _COMM=plasmashell | grep -F org.lukos | sort -u)
+    sleep 10
+    errors=$(journalctl -b -o cat --no-pager _COMM=plasmashell + _COMM=lukos-control-c | grep -E "org[./]lukos" | sort -u)
     echo "widget-errors $(grep -c . <<<"${errors}")"
     sed '/^$/d; s/^/log /' <<<"${errors}"
 fi

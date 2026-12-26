@@ -77,6 +77,7 @@ for widget in launcher quicksettings; do
     check "${widget} speaks Turkish" test -s \
         "/usr/share/locale/tr/LC_MESSAGES/plasma_applet_org.lukos.${widget}.mo"
 done
+check "Control Center starts" env QT_QPA_PLATFORM=offscreen lukos-control-center --help
 check "no first-run windows" test -z "$(ls -A /etc/skel/.config/autostart 2>/dev/null)"
 
 unsigned_repos() {

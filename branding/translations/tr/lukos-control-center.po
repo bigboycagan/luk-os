@@ -1,0 +1,252 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "%1 %"
+msgstr "%%1"
+
+msgid "%1 °C"
+msgstr "%1 °C"
+
+msgid "%1, %2 of %3 memory"
+msgstr "%1, bellek %2 / %3"
+
+msgid "%1, built %2"
+msgstr "%1, derleme %2"
+
+msgid "After a restart"
+msgstr "Yeniden başlatınca"
+
+msgid "An update is ready"
+msgstr "Güncelleme hazır"
+
+msgid "Anyone who has the disk can read your files. Encryption can only be chosen while installing."
+msgstr "Diski ele geçiren herkes dosyalarını okuyabilir. Şifreleme yalnızca kurulumda seçilebilir."
+
+msgid "Application limits"
+msgstr "Uygulama sınırları"
+
+msgid "Asleep"
+msgstr "Uykuda"
+
+msgid "Automatic"
+msgstr "Otomatik"
+
+msgid "Automatic updates"
+msgstr "Otomatik güncelleme"
+
+msgid "Balanced"
+msgstr "Dengeli"
+
+msgid "Battery saver"
+msgstr "Pil tasarrufu"
+
+msgid "Blocks connections from the network that you did not ask for."
+msgstr "Ağdan gelen, istemediğin bağlantıları engeller."
+
+msgid "Changes the next time you sign in"
+msgstr "Bir sonraki oturum açışında değişir"
+
+msgid "Checked every day."
+msgstr "Her gün denetlenir."
+
+msgid "Control Center"
+msgstr "Denetim Merkezi"
+
+msgid "Disk encryption"
+msgstr "Disk şifreleme"
+
+msgid "Every application can use the NVIDIA GPU. It uses more battery."
+msgstr "Her uygulama NVIDIA ekran kartını kullanabilir. Pil daha hızlı biter."
+
+msgid "Firewall"
+msgstr "Güvenlik duvarı"
+
+msgid "Fixes are downloaded every day and used after a restart."
+msgstr "Düzeltmeler her gün indirilir ve yeniden başlatınca kullanılır."
+
+msgid "Game launchers"
+msgstr "Oyun başlatıcıları"
+
+msgid "Games that do not run"
+msgstr "Çalışmayan oyunlar"
+
+msgid "Games use the NVIDIA GPU, and it sleeps the rest of the time."
+msgstr "Oyunlar NVIDIA ekran kartını kullanır, kart kalan zamanda uyur."
+
+msgid "Gaming"
+msgstr "Oyun"
+
+msgid "Graphics"
+msgstr "Ekran kartı"
+
+msgid "Installed versions"
+msgstr "Kurulu sürümler"
+
+msgid "Keeps the processor fast. The computer gets warmer and louder, and the battery empties sooner."
+msgstr "İşlemciyi hızlı tutar. Bilgisayar daha çok ısınır, ses çıkarır ve pil daha çabuk biter."
+
+msgid "Last checked %1."
+msgstr "Son denetim: %1."
+
+msgid "Linux kernel"
+msgstr "Linux çekirdeği"
+
+msgid "Memory"
+msgstr "Bellek"
+
+msgid "Model"
+msgstr "Model"
+
+msgid "Modes only choose among settings that the maker of the processor supports. Nothing is overclocked."
+msgstr "Modlar yalnızca işlemci üreticisinin desteklediği ayarlar arasından seçer. Hız aşırtma yapılmaz."
+
+msgid "NVIDIA GPU"
+msgstr "NVIDIA ekran kartı"
+
+msgid "No readings"
+msgstr "Veri yok"
+
+msgid "Not checked since the computer started."
+msgstr "Bilgisayar açıldığından beri denetlenmedi."
+
+msgid "Not installed"
+msgstr "Kurulu değil"
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "On"
+msgstr "Açık"
+
+msgid "Only the graphics in the processor are used. Monitors connected to the NVIDIA GPU stay dark."
+msgstr "Yalnızca işlemcideki ekran kartı kullanılır. NVIDIA kartına bağlı monitörler karanlık kalır."
+
+msgid "Open"
+msgstr "Aç"
+
+msgid "Open %1"
+msgstr "%1 uygulamasını aç"
+
+msgid "Overview"
+msgstr "Genel bakış"
+
+msgid "Page to open: overview, performance, gaming, updates or security"
+msgstr "Açılacak sayfa: overview, performance, gaming, updates veya security"
+
+msgid "Performance"
+msgstr "Performans"
+
+msgid "Performance mode"
+msgstr "Performans modu"
+
+msgid "Previous"
+msgstr "Önceki"
+
+msgid "Processor"
+msgstr "İşlemci"
+
+msgid "Proton versions"
+msgstr "Proton sürümleri"
+
+msgid "Restart when it suits you."
+msgstr "Uygun olduğunda yeniden başlat."
+
+msgid "Restart…"
+msgstr "Yeniden başlat…"
+
+msgid "Return to the previous version"
+msgstr "Önceki sürüme dön"
+
+msgid "Returning changes the system only. Your files, settings and applications stay as they are, and you can switch back."
+msgstr "Geri dönmek yalnızca sistemi değiştirir. Dosyaların, ayarların ve uygulamaların olduğu gibi kalır, istersen tekrar geçebilirsin."
+
+msgid "Running now"
+msgstr "Şu an çalışan"
+
+msgid "SELinux keeps a service that was broken into away from the rest of the system."
+msgstr "SELinux, ele geçirilen bir hizmeti sistemin geri kalanından uzak tutar."
+
+msgid "Secure Boot"
+msgstr "Güvenli Önyükleme"
+
+msgid "Security"
+msgstr "Güvenlik"
+
+msgid "Show frame rate and temperatures in games"
+msgstr "Oyunlarda kare hızını ve sıcaklığı göster"
+
+msgid "Slows the processor down to make the battery last longer."
+msgstr "Pil daha uzun dayansın diye işlemciyi yavaşlatır."
+
+msgid "Some multiplayer games use anti-cheat software that does not allow Linux. Valorant is one of them, because Riot Vanguard needs Windows. Start Windows for those games."
+msgstr "Bazı çok oyunculu oyunların hile koruması Linux'a izin vermez. Valorant bunlardan biri, çünkü Riot Vanguard Windows ister. Bu oyunlar için Windows'u başlat."
+
+msgid "Speeds up under load and saves power when idle. Good for almost everything."
+msgstr "Yük altında hızlanır, boştayken tasarruf eder. Neredeyse her iş için uygundur."
+
+msgid "Starts next"
+msgstr "Sırada"
+
+msgid "Stay with this version"
+msgstr "Bu sürümde kal"
+
+msgid "Steam downloads Proton with the first Windows game that you install."
+msgstr "Steam, kurduğun ilk Windows oyunuyla birlikte Proton'u indirir."
+
+msgid "Storage"
+msgstr "Depolama"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "System and applications"
+msgstr "Sistem ve uygulamalar"
+
+msgid "The computer only starts systems with a known signature. Changed in the computer's firmware settings."
+msgstr "Bilgisayar yalnızca imzası tanınan sistemleri başlatır. BIOS ayarlarından değiştirilir."
+
+msgid "The driver does not answer"
+msgstr "Sürücü yanıt vermiyor"
+
+msgid "The installed versions could not be read."
+msgstr "Kurulu sürümler okunamadı."
+
+msgid "The last update did not finish. Check the internet connection and try again."
+msgstr "Son güncelleme tamamlanmadı. İnternet bağlantısını denetleyip yeniden dene."
+
+msgid "The previous version starts next"
+msgstr "Sırada önceki sürüm var"
+
+msgid "This computer"
+msgstr "Bu bilgisayar"
+
+msgid "This could not be checked."
+msgstr "Bu denetlenemedi."
+
+msgid "Unknown"
+msgstr "Bilinmiyor"
+
+msgid "Update now"
+msgstr "Şimdi güncelle"
+
+msgid "Updates"
+msgstr "Güncellemeler"
+
+msgid "Updating…"
+msgstr "Güncelleniyor…"
+
+msgid "Uses almost no power until it is needed"
+msgstr "Gerekene kadar neredeyse hiç güç harcamaz"
+
+msgid "You can keep working. The running system does not change until you restart."
+msgstr "Çalışmaya devam edebilirsin. Yeniden başlatana kadar sistem değişmez."
+
+msgid "Your files cannot be read without the password."
+msgstr "Dosyaların parola olmadan okunamaz."
+
+msgid "of %1"
+msgstr "toplam %1"
