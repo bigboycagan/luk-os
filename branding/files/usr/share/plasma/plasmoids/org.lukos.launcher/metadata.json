@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "LUK OS" }],
+        "Category": "Application Launchers",
+        "Description": "Search for and start applications",
+        "Icon": "luk-os-logo",
+        "Id": "org.lukos.launcher",
+        "Name": "LUK Launcher"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]
+}

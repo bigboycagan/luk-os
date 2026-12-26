@@ -10,9 +10,7 @@ taskbar.location = "bottom";
 taskbar.height = 2 * Math.ceil(gridUnit * 2.6 / 2);
 taskbar.floating = true;
 
-const launcher = taskbar.addWidget("org.kde.plasma.kickoff");
-launcher.currentConfigGroup = ["General"];
-launcher.writeConfig("icon", "luk-os-logo");
+const launcher = taskbar.addWidget("org.lukos.launcher");
 launcher.currentConfigGroup = ["Shortcuts"];
 launcher.writeConfig("global", "Alt+F1");
 

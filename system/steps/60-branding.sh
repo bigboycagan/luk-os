@@ -19,7 +19,7 @@ done
 # starting with every sign-in. Its updater stays until LUK OS has its own.
 rm /etc/skel/.config/autostart/{bazzite-portal,steam}.desktop \
     /etc/xdg/autostart/bazzite-announcement.desktop \
-    /usr/share/applications/{bazzite-documentation,io.github.ublue_os.yafti_gtk}.desktop \
+    /usr/share/applications/{bazzite-documentation,discourse,io.github.ublue_os.yafti_gtk}.desktop \
     /etc/profile.d/bazzite-neofetch.sh
 
 gtk-update-icon-cache --force --quiet /usr/share/icons/hicolor

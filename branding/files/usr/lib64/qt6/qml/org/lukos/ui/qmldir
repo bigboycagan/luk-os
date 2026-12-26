@@ -1,0 +1,7 @@
+module org.lukos.ui
+singleton Tokens 1.0 Tokens.qml
+Label 1.0 Label.qml
+Heading 1.0 Heading.qml
+PressArea 1.0 PressArea.qml
+QuietButton 1.0 QuietButton.qml
+SearchField 1.0 SearchField.qml

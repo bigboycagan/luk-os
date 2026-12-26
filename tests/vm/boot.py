@@ -208,6 +208,10 @@ def main():
             time.sleep(SETTLE_SECONDS * (3 if arguments.desktop else 1))
         if machine.poll() is None:
             monitor(output, f"screendump {output}/screen.png -f png")
+            if arguments.desktop:
+                monitor(output, "sendkey meta_l")
+                time.sleep(5)
+                monitor(output, f"screendump {output}/launcher.png -f png")
     finally:
         stop(machine, output)
 

@@ -51,12 +51,12 @@ jobs:
           path: |
             output/**/report.txt
             output/**/console.log
-            output/**/screen.png
+            output/**/*.png
             output/**/windows-*.txt
       # Lets the screens be looked at from the log alone.
       - if: always() && matrix.test != 'smoke'
         run: |
-          find output -name screen.png | while read -r screen; do
+          find output -name "*.png" | while read -r screen; do
             echo "${screen}"
             convert "${screen}" -resize 1280x -quality 80 jpg:- | base64 --wrap=0
             echo
