@@ -1,0 +1,44 @@
+[Plymouth Theme]
+Name=LUK OS
+Description=The LUK OS logo on a near-black background
+ModuleName=two-step
+
+[two-step]
+Font=Inter 12
+TitleFont=Inter 20
+ImageDir=/usr/share/plymouth/themes/lukos
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.62
+HorizontalAlignment=.5
+VerticalAlignment=.66
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.5
+Transition=none
+BackgroundStartColor=0x@hex.background@
+BackgroundEndColor=0x@hex.background@
+ProgressBarBackgroundColor=0x@hex.border@
+ProgressBarForegroundColor=0x@hex.accent@
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing updates
+SubTitle=Do not turn off the computer
+
+[system-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading LUK OS
+SubTitle=Do not turn off the computer

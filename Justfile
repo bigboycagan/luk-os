@@ -21,6 +21,7 @@ smoke:
 vm:
     tests/vm/install.sh {{ image }} output/disk.raw
     tests/vm/boot.py output/disk.raw output/boot
+    tests/vm/boot.py --desktop output/disk.raw output/desktop
 
 # Install next to a stand-in for Windows and check that it is unchanged; needs root
 dual-boot:

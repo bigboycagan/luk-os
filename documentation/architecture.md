@@ -167,3 +167,12 @@ Further rules:
 - Disk encryption (LUKS) is offered by the installer.
 - Third-party build actions are pinned to commits, the base image to a digest.
 - CI has read-only access to the repository until publishing needs more.
+
+## Branding
+
+`branding/files/` mirrors the root of the system. During the build
+`branding/apply.py` copies it and replaces names such as `@color.accent@` with
+values from `branding/tokens.json`, so a colour is changed in one place.
+`branding/render.py` draws the logo, wallpaper and boot animation; it is run by
+hand and its output is committed. The initramfs contains the boot screen, so it
+is rebuilt in the last build step.

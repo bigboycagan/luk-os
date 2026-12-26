@@ -57,6 +57,22 @@ done
 check "automatic bootloader updates off" test \
     "$(systemctl is-enabled bootloader-update.service)" = masked
 
+check "login screen is SDDM" test \
+    "$(readlink /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/sddm.service
+check "Plasma's login manager off" bash -c "! systemctl is-enabled plasmalogin.service"
+check "boot screen is LUK OS" test "$(plymouth-set-default-theme)" = lukos
+check "initramfs holds the boot screen" bash -c \
+    "lsinitrd /usr/lib/modules/${kernel}/initramfs.img | grep -q themes/lukos/watermark.png"
+check "initramfs mounts the system" bash -c \
+    "lsinitrd /usr/lib/modules/${kernel}/initramfs.img | grep -q ostree-prepare-root"
+for family in Inter "JetBrains Mono"; do
+    check "${family} installed" bash -c "fc-list : family | grep -q '^${family}'"
+done
+for file in kdeglobals kscreenlockerrc kcm-about-distrorc; do
+    check "${file} is ours" bash -c "! grep -qiE 'bazzite|vapor|convergence' /etc/xdg/${file}"
+done
+check "no first-run windows" test -z "$(ls -A /etc/skel/.config/autostart 2>/dev/null)"
+
 unsigned_repos() {
     grep -rlE '^gpgcheck *= *(0|false)' /etc/yum.repos.d /usr/share/dnf5/repos.d /etc/distro.repos.d
 }

@@ -53,8 +53,11 @@ jobs:
             output/**/console.log
             output/**/screen.png
             output/**/windows-*.txt
-      # Lets the login screen be looked at from the log alone.
+      # Lets the screens be looked at from the log alone.
       - if: always() && matrix.test != 'smoke'
         run: |
-          find output -name screen.png -exec convert {} -resize 1280x -quality 80 screen.jpg \;
-          base64 --wrap=0 screen.jpg
+          find output -name screen.png | while read -r screen; do
+            echo "${screen}"
+            convert "${screen}" -resize 1280x -quality 80 jpg:- | base64 --wrap=0
+            echo
+          done

@@ -1,0 +1,27 @@
+{
+    "logo": {
+        "type": "file",
+        "source": "/etc/xdg/fastfetch/logo.txt",
+        "color": { "1": "@color.text@", "2": "@color.accent@" },
+        "padding": { "right": 4 }
+    },
+    "display": {
+        "separator": "  ",
+        "key": { "width": 12 },
+        "color": { "keys": "@color.accent@", "title": "@color.text@" }
+    },
+    "modules": [
+        "title",
+        "break",
+        { "type": "os", "key": "System", "format": "{pretty-name}" },
+        { "type": "kernel", "key": "Kernel", "format": "{release}" },
+        { "type": "host", "key": "Computer" },
+        { "type": "cpu", "key": "Processor" },
+        { "type": "gpu", "key": "Graphics" },
+        { "type": "memory", "key": "Memory" },
+        { "type": "disk", "key": "Storage", "hideFS": "overlay" },
+        { "type": "display", "key": "Display" },
+        { "type": "de", "key": "Desktop" },
+        { "type": "uptime", "key": "Running" }
+    ]
+}

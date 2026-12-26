@@ -1,0 +1,17 @@
+[KDE]
+LookAndFeelPackage=org.lukos.desktop
+SingleClick=false
+
+[KDE Control Module Restrictions][$i]
+kcm_updates=false
+
+[General]
+fixed=@type.monospace@,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+font=@type.family@,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=@type.family@,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=@type.family@,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=@type.family@,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+# Konsole reads this from here because its own file belongs to its package.
+[Desktop Entry]
+DefaultProfile=LukOS.profile

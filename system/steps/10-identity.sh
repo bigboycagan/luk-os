@@ -13,8 +13,7 @@ os_release="${ROOT}/usr/lib/os-release"
 image_info="${ROOT}/usr/share/ublue-os/image-info.json"
 home_url="https://github.com/${IMAGE_VENDOR}/luk-os"
 
-# VERSION_ID, PLATFORM_ID and SUPPORT_END keep Fedora's values. LOGO is dropped
-# until LUK OS has one, so that Bazzite's logo is not shown.
+# VERSION_ID, PLATFORM_ID and SUPPORT_END keep Fedora's values.
 replaced='NAME|VERSION|ID|ID_LIKE|PRETTY_NAME|ANSI_COLOR|LOGO|CPE_NAME|DEFAULT_HOSTNAME'
 replaced+='|HOME_URL|DOCUMENTATION_URL|SUPPORT_URL|BUG_REPORT_URL|VARIANT|VARIANT_ID'
 replaced+='|VERSION_CODENAME|BUILD_ID|BOOTLOADER_NAME|IMAGE_ID|IMAGE_VERSION'
@@ -31,6 +30,7 @@ VARIANT_ID=${image_name}
 IMAGE_ID=${image_name}
 IMAGE_VERSION=${LUKOS_VERSION}
 BOOTLOADER_NAME="LUK OS ${LUKOS_VERSION}"
+LOGO=luk-os-logo
 DEFAULT_HOSTNAME="luk-os"
 HOME_URL="${home_url}"
 BUG_REPORT_URL="${home_url}/issues"

@@ -83,7 +83,7 @@ class IdentityTest(unittest.TestCase):
         self.assertEqual(self.shell_value("ID"), "luk-os")
         self.assertEqual(self.shell_value("VERSION_ID"), "45")
         self.assertEqual(self.shell_value("SUPPORT_END"), "2027-12-01")
-        self.assertEqual(self.shell_value("LOGO"), "unset")
+        self.assertEqual(self.shell_value("LOGO"), "luk-os-logo")
 
     def test_no_field_is_written_twice(self):
         self.run_step("10-identity.sh")

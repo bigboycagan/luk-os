@@ -31,6 +31,19 @@ def credential(name, text):
     return ["-smbios", f"type=11,value=io.systemd.credential.binary:{name}={value}"]
 
 
+def signed_in_arguments():
+    """Adds a user for this start only and signs in, to look at the desktop."""
+    return credential(
+        "sysusers.extra", 'u test 1000 "Test" /var/home/test /bin/bash\n'
+    ) + credential(
+        "tmpfiles.extra",
+        "C /var/home/test 0700 test test - /etc/skel\n"
+        "Z /var/home/test - test test\n"
+        "f /etc/sddm.conf.d/test.conf 0644 root root - "
+        "[Autologin]\\nUser=test\\nSession=plasma\\n\n",
+    )
+
+
 def guest_check_arguments(dual_boot):
     here = Path(__file__).parent
     script = (here / "guest_report.sh").read_text()
@@ -51,7 +64,7 @@ def guest_check_arguments(dual_boot):
     )
 
 
-def start(disk, output, chooser):
+def start(disk, output, chooser, desktop):
     snapshot = "off" if chooser else "on"
     boot_drive = []
     if chooser:
@@ -83,6 +96,7 @@ def start(disk, output, chooser):
             "-device", "virtserialport,chardev=report,name=lukos.report",
             "-monitor", f"unix:{output}/monitor.sock,server,nowait",
             *guest_check_arguments(dual_boot=bool(chooser)),
+            *(signed_in_arguments() if desktop else []),
         ]
     )  # fmt: skip
 
@@ -117,7 +131,7 @@ def wait_for_report(machine, report):
     return False
 
 
-def problems(report, dual_boot):
+def problems(report, dual_boot, desktop):
     lines = [line.partition(" ") for line in report.splitlines()]
     failed = {value for key, _, value in lines if key == "failed"}
     found = [f"unit failed: {unit}" for unit in failed - FAIL_WITHOUT_NVIDIA_GPU]
@@ -129,6 +143,8 @@ def problems(report, dual_boot):
         "firewall": "LukOS",
         "finished": "yes",
     }
+    if desktop:
+        expected["desktop"] = "active"
     if dual_boot:
         expected |= {
             "efi-mount": "LUKOS-EFI",
@@ -155,16 +171,19 @@ def main():
         metavar="CHOOSER",
         help="start from this disk, keep changes and check the boot order",
     )
+    parser.add_argument(
+        "--desktop", action="store_true", help="sign in and check the desktop"
+    )
     arguments = parser.parse_args()
 
     output = arguments.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     report = output / "report.txt"
 
-    machine = start(arguments.disk, output, arguments.dual_boot)
+    machine = start(arguments.disk, output, arguments.dual_boot, arguments.desktop)
     try:
         if wait_for_report(machine, report):
-            time.sleep(SETTLE_SECONDS)
+            time.sleep(SETTLE_SECONDS * (3 if arguments.desktop else 1))
         if machine.poll() is None:
             monitor(output, f"screendump {output}/screen.png -f png")
     finally:
@@ -172,7 +191,7 @@ def main():
 
     text = report.read_text(errors="replace") if report.exists() else ""
     print(text or "The machine sent no report. See console.log.")
-    found = problems(text, bool(arguments.dual_boot))
+    found = problems(text, bool(arguments.dual_boot), arguments.desktop)
     for problem in found:
         print(f"FAIL  {problem}")
     sys.exit(1 if found else 0)

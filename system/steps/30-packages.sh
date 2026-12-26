@@ -26,6 +26,12 @@ packages=(
     ansible-core
     podman-compose
     strace
+
+    # Login screen and fonts
+    jetbrains-mono-fonts
+    rsms-inter-fonts
+    sddm
+    sddm-wayland-plasma
 )
 
 dnf5 -y install "${packages[@]}"

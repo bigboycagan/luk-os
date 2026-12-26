@@ -87,7 +87,7 @@ def make_plan(table):
 def write_plan(disk, before, plan):
     sector = before["sectorsize"]
     script = "".join(
-        f'start={p["start"] // sector}, size={p["size"] // sector}, '
+        f"start={p['start'] // sector}, size={p['size'] // sector}, "
         f'type={p["type"]}, name="{p["name"]}"\n'
         for p in plan
     )
