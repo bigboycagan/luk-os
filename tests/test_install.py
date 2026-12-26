@@ -93,5 +93,13 @@ class Disks(unittest.TestCase):
         self.assertFalse(found[0]["usable"])
 
 
+class Password(unittest.TestCase):
+    def test_changes_only_this_user(self):
+        change = lambda line: install.set_password(line, "cagan", "$6$salt$hash")
+        self.assertEqual(change("cagan:!:20000:0:99999:7:::\n"), "cagan:$6$salt$hash:20000:0:99999:7:::\n")
+        for other in ("root:!locked::0:99999:7:::\n", "cagan2:!:1::::::\n"):
+            self.assertEqual(change(other), other)
+
+
 if __name__ == "__main__":
     unittest.main()

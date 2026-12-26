@@ -56,6 +56,15 @@ def run(*command, secret=None):
     return result.stdout.strip()
 
 
+def set_password(line, user, password):
+    """Changes the line of this user in /etc/shadow and returns the others as they are."""
+    name, _, rest = line.partition(":")
+    if name != user:
+        return line
+    _, separator, rest = rest.partition(":")
+    return f"{name}:{password}{separator}{rest}"
+
+
 def list_disks():
     listing = run(
         "lsblk", "--json", "--bytes", "--nodeps", "--output", "PATH,TYPE,SIZE,MODEL,RO"
@@ -285,8 +294,10 @@ class Installation:
         run("chroot", self.system, "useradd", "--create-home", "--groups", "wheel",
             "--comment", choices["name"], choices["user"])  # fmt: skip
         password = run("openssl", "passwd", "-6", "-stdin", secret=choices["password"])
-        run("chroot", self.system, "chpasswd", "--encrypted",
-            secret=f"{choices['user']}:{password}\n")  # fmt: skip
+        # SELinux does not let chpasswd work on another system's files.
+        shadow = self.system / "etc/shadow"
+        lines = shadow.read_text().splitlines(keepends=True)
+        shadow.write_text("".join(set_password(line, choices["user"], password) for line in lines))
         contexts = self.system / "etc/selinux/targeted/contexts/files/file_contexts"
         run("setfiles", "-F", "-r", self.system, contexts,
             self.system / "etc", self.system / "var/home")  # fmt: skip
