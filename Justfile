@@ -6,7 +6,7 @@ default:
 # Lint and unit tests; needs shellcheck and python3
 check:
     shellcheck system/build.sh system/steps/*.sh tests/image/*.sh tests/vm/install.sh tests/vm/update.sh installer/*.sh live/*.sh applications/store/developer/lukos-developer .github/tag.sh
-    shellcheck --shell=bash --exclude=SC1091,SC2154 tests/vm/guest_report.sh tests/vm/install_report.sh tests/vm/installed_report.sh tests/vm/update_report.sh tests/vm/live_report.sh tests/vm/windows_disk.sh tests/vm/install_live.sh tests/vm/live.sh
+    shellcheck --shell=bash --exclude=SC1091,SC2154 tests/vm/guest_report.sh tests/vm/install_report.sh tests/vm/installed_report.sh tests/vm/update_report.sh tests/vm/upgrade_report.sh tests/vm/live_report.sh tests/vm/windows_disk.sh tests/vm/install_live.sh tests/vm/live.sh
     python3 -m unittest discover -s tests
 
 # Run as root if you also want to run vm

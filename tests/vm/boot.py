@@ -22,6 +22,7 @@ from pathlib import Path
 FIRMWARE = Path("/usr/share/OVMF")
 TIMEOUT_SECONDS = 900
 INSTALL_TIMEOUT_SECONDS = 3000
+UPGRADE_TIMEOUT_SECONDS = 2400
 # Time for the login screen to draw after its service has started.
 SETTLE_SECONDS = 20
 # "gizli disk" by the places of the keys on a Turkish keyboard, where i is not in
@@ -54,7 +55,7 @@ def signed_in_arguments(installed):
     )
 
 
-def guest_check_arguments(update, live, install, installed):
+def guest_check_arguments(update, live, install, installed, upgrade):
     here = Path(__file__).parent
     script = "echo started yes\n" + (here / "guest_report.sh").read_text()
     if install:
@@ -62,6 +63,8 @@ def guest_check_arguments(update, live, install, installed):
         script += (here / "install_report.sh").read_text()
     if installed:
         script += (here / "installed_report.sh").read_text()
+    if upgrade:
+        script += "set -o pipefail\n" + (here / "upgrade_report.sh").read_text()
     if update:
         script += "set -o pipefail\n" + (here / "update_report.sh").read_text()
     if live and not install:
@@ -81,7 +84,8 @@ def guest_check_arguments(update, live, install, installed):
 
 def start(output, arguments):
     live = arguments.live
-    kept = live or arguments.installed or arguments.windows
+    from_menu = arguments.installed or arguments.upgrade or arguments.windows
+    kept = live or from_menu
     snapshot = "off" if kept else "on"
     boot_drive = []
     if live:
@@ -95,7 +99,7 @@ def start(output, arguments):
         update_drive = ["-drive", f"if=virtio,format=raw,readonly=on,file={arguments.update}"]
     # Holds the boot menu, so the installed system has to find the same one.
     variables = arguments.variables or output / "firmware-variables.fd"
-    if not arguments.installed and not arguments.windows:
+    if not from_menu:
         shutil.copy(FIRMWARE / "OVMF_VARS_4M.fd", variables)
     acceleration = "kvm" if os.access("/dev/kvm", os.W_OK) else "tcg"
     print(f"acceleration: {acceleration}")
@@ -120,9 +124,13 @@ def start(output, arguments):
             "-device", "virtserialport,chardev=report,name=lukos.report",
             "-monitor", f"unix:{output}/monitor.sock,server,nowait",
             *guest_check_arguments(
-                bool(arguments.update), bool(live), arguments.install, arguments.installed
+                bool(arguments.update),
+                bool(live),
+                arguments.install,
+                arguments.installed,
+                arguments.upgrade,
             ),
-            *(signed_in_arguments(arguments.installed) if arguments.desktop and not live else []),
+            *(signed_in_arguments(from_menu) if arguments.desktop and not live else []),
         ]
     )  # fmt: skip
 
@@ -146,22 +154,31 @@ def monitor(output, command, settle=2):
         time.sleep(settle)
 
 
+def finished(report):
+    return report.exists() and "finished yes" in report.read_text(errors="replace")
+
+
 def wait_for_report(machine, report, timeout):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if machine.poll() is not None:
             return False
-        if report.exists() and "finished yes" in report.read_text(errors="replace"):
+        if finished(report):
             return True
         time.sleep(2)
     return False
 
 
-def unlock(machine, output, report):
+def starts(report):
+    text = report.read_text(errors="replace") if report.exists() else ""
+    return text.count("started yes")
+
+
+def unlock(machine, output, report, start_number):
     """Types the disk's password until the system is there to report."""
     for attempt in range(8):
         time.sleep(30)
-        if machine.poll() is not None or (report.exists() and report.stat().st_size):
+        if machine.poll() is not None or starts(report) >= start_number:
             return
         monitor(output, f"screendump {output}/unlock-{attempt}.png -f png")
         for key in PASSPHRASE_KEYS:
@@ -175,12 +192,14 @@ def firmware_starts(output):
     return re.findall(r'BdsDxe: starting Boot[0-9A-F]{4} "([^"]*)"', text)
 
 
-def choose_luk_os(output):
+def choose_luk_os(output, start_number, timeout):
     """Windows is chosen already in the start menu, and LUK OS is below it."""
-    for _ in range(60):
+    for _ in range(timeout):
         time.sleep(1)
-        if "LUK OS" in firmware_starts(output):
+        if firmware_starts(output).count("LUK OS") >= start_number:
             break
+        if finished(output / "report.txt"):
+            return
     time.sleep(4)
     monitor(output, f"screendump {output}/menu.png -f png")
     monitor(output, "sendkey down", settle=0.5)
@@ -261,6 +280,13 @@ def problems(report, arguments):
             "second-boot": "Windows Boot Manager",
             "luk-entries": "1",
         }
+    if arguments.upgrade:
+        expected |= {
+            "upgraded": "yes",
+            "order-after-upgrade": "LUK OS,Windows Boot Manager",
+            "returned": "yes",
+            "order-after-return": "LUK OS,Windows Boot Manager",
+        }
     for key, value in expected.items():
         if values.get(key) != value:
             found.append(f"{key}: expected {value}, got {values.get(key)}")
@@ -298,6 +324,11 @@ def main():
         "--installed", action="store_true", help="start the system that --install made"
     )
     parser.add_argument(
+        "--upgrade",
+        action="store_true",
+        help="update what --install made to the published system, and return",
+    )
+    parser.add_argument(
         "--windows",
         metavar="NAMES",
         help="press nothing, and expect the firmware to start these, and Windows to run",
@@ -307,6 +338,7 @@ def main():
     )
     arguments = parser.parse_args()
     arguments.desktop = arguments.desktop or bool(arguments.live) or arguments.installed
+    arguments.desktop = arguments.desktop or arguments.upgrade
 
     output = arguments.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -325,8 +357,12 @@ def main():
     timeout = INSTALL_TIMEOUT_SECONDS if arguments.install else TIMEOUT_SECONDS
     try:
         if arguments.installed:
-            choose_luk_os(output)
-            unlock(machine, output, report)
+            choose_luk_os(output, 1, 60)
+            unlock(machine, output, report, 1)
+        if arguments.upgrade:
+            for number in (1, 2, 3):
+                choose_luk_os(output, number, UPGRADE_TIMEOUT_SECONDS)
+                unlock(machine, output, report, number)
         if wait_for_report(machine, report, timeout):
             time.sleep(SETTLE_SECONDS * (3 if arguments.desktop else 1))
         if machine.poll() is None:

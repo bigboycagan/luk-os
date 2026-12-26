@@ -48,6 +48,11 @@ echo "ok    Windows unchanged by the installation"
 "${here}/boot.py" "${disk}" "${output}/installed" --installed --variables "${output}/firmware.fd"
 echo "ok    LUK OS starts from the start menu, with its password"
 
+# The published system is signed with the real key, so this checks that as well.
+"${here}/boot.py" "${disk}" "${output}/upgrade" --upgrade --variables "${output}/firmware.fd"
+df --human-readable "${output}"
+echo "ok    LUK OS updates to the published system and returns"
+
 "${here}/boot.py" "${disk}" "${output}/windows" --windows "LUK OS,Windows Boot Manager" \
     --variables "${output}/firmware.fd"
 echo "ok    Windows starts from the start menu when no key is pressed"
