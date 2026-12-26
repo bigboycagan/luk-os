@@ -1,0 +1,22 @@
+#!/usr/bin/python3 -I
+"""Asks for the performance profile until it is stopped.
+
+The previous profile comes back by itself when this program ends, even after a
+crash, because the request belongs to its connection.
+"""
+
+import signal
+
+import dbus
+
+bus = dbus.SystemBus()
+profiles = bus.get_object(
+    "org.freedesktop.UPower.PowerProfiles", "/org/freedesktop/UPower/PowerProfiles"
+)
+profiles.HoldProfile(
+    "performance",
+    "A game is running",
+    "org.lukos.game",
+    dbus_interface="org.freedesktop.UPower.PowerProfiles",
+)
+signal.pause()

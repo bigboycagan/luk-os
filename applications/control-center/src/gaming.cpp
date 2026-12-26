@@ -1,7 +1,9 @@
 #include "gaming.h"
 
+#include <QClipboard>
 #include <QDir>
 #include <QFile>
+#include <QGuiApplication>
 #include <QProcess>
 #include <QStandardPaths>
 
@@ -48,6 +50,11 @@ QStringList Gaming::protonVersions() const
     return versions;
 }
 
+bool Gaming::hasNvidia() const
+{
+    return QFile::exists(u"/proc/driver/nvidia/version"_s);
+}
+
 QString Gaming::installed(const QStringList &desktopFiles)
 {
     for (const QString &name : desktopFiles) {
@@ -66,4 +73,9 @@ void Gaming::open(const QString &desktopFile)
 void Gaming::showInStore(const QString &application)
 {
     QProcess::startDetached(u"lukos-store"_s, {application});
+}
+
+void Gaming::copy(const QString &text)
+{
+    QGuiApplication::clipboard()->setText(text);
 }

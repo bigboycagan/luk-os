@@ -31,6 +31,10 @@ for unit in firewalld.service tuned.service cardwired.service; do
     check "${unit} enabled" systemctl is-enabled "${unit}"
 done
 
+for library in /usr/lib64/libgamemodeauto.so.0 /usr/lib/libgamemodeauto.so.0; do
+    check "${library} present" test -e "${library}"
+done
+
 kernel="$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d -printf '%f')"
 
 check "SELinux enforcing" grep -qx 'SELINUX=enforcing' /etc/selinux/config

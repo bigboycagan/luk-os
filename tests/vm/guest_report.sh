@@ -24,7 +24,14 @@ if [[ -n "${user}" ]]; then
     "${as_user[@]}" systemd-run --user --quiet lukos-store
     "${as_user[@]}" "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus" \
         notify-send --expire-time=0 --app-name="LUK OS" "Notification" "This is how one looks."
-    sleep 10
+    # The Control Center offers this for games in Steam.
+    "${as_user[@]}" "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus" gamemoderun sleep 12 &
+    sleep 8
+    echo "game-mode $("${as_user[@]}" "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus" gamemoded --status)"
+    echo "game-profile $(tuned-adm active | sed 's/.*: //')"
+    wait
+    sleep 8
+    echo "profile-afterwards $(tuned-adm active | sed 's/.*: //')"
     errors=$(journalctl -b -o cat --no-pager _COMM=plasmashell + _COMM=lukos-control-c + _COMM=lukos-store | grep -E "org[./]lukos" | sort -u)
     echo "widget-errors $(grep -c . <<<"${errors}")"
     sed '/^$/d; s/^/log /' <<<"${errors}"

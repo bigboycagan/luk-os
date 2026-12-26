@@ -241,6 +241,11 @@ def problems(report, arguments):
     }
     if arguments.desktop:
         expected |= {"desktop": "active", "widget-errors": "0", "meta-a-owners": "1"}
+        expected |= {
+            "game-mode": "gamemode is active",
+            "game-profile": "throughput-performance-bazzite",
+            "profile-afterwards": "balanced-bazzite",
+        }
     if arguments.live and not arguments.install:
         expected |= {
             "disk-mounts": "0",

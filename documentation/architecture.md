@@ -36,9 +36,11 @@ generation. The user-space driver is still NVIDIA's proprietary one.
 Base image as published on 21 December 2026: version `45.20261221.0`,
 4.9 GB compressed in 256 layers.
 
-GameMode is not in the base and is added by LUK OS. It overlaps with `tuned`,
-which also changes CPU settings, so their combined effect must be measured on the
-laptop before GameMode is switched on for every game.
+GameMode is not in the base and is added by LUK OS. By itself it would change the
+CPU settings that `tuned` manages, through helpers that need an extra group.
+Here it only asks `tuned` for the performance profile while a game runs, and the
+previous profile returns when the game ends. It is chosen for each game; the gain
+has not been measured on the laptop yet.
 
 ## Updates and rollback
 
@@ -101,6 +103,7 @@ base already ships, each with its own polkit rules: `uupd.service` for updates,
 | GPU mode | `cardwire`, which Bazzite uses for GPU switching on this image |
 | Performance modes | `tuned` through its power-profiles interface: power-saver, balanced, performance |
 | System updates and rollback | `rpm-ostree status`, `uupd.service`, `rpm-ostree rollback` |
+| Performance for one game | GameMode holds the `tuned` performance profile; nothing is stored |
 | Game overlay | one file in `~/.config/environment.d`, removed when turned off |
 
 Reading GPU data can wake a sleeping NVIDIA GPU and cost battery. Control

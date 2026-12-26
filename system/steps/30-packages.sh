@@ -4,8 +4,9 @@
 set -euo pipefail
 
 packages=(
-    # Gaming. The i686 library is for 32-bit games.
-    gamemode
+    # Gaming. The i686 library is for 32-bit games. Without its architecture,
+    # the first name would be satisfied by the second package.
+    gamemode.x86_64
     gamemode.i686
 
     # Virtual machines; swtpm provides the TPM that Windows 11 guests need

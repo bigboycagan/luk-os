@@ -82,7 +82,7 @@ Page {
         }
 
         Note {
-            text: i18n("Returning changes the system only. Your files, settings and applications stay as they are, and you can switch back.")
+            text: i18n("Returning changes the system only. Your files, settings and applications stay as they are, and you can switch back. The next update brings the newest version again.")
             visible: updates.versions.length > 1
         }
     }

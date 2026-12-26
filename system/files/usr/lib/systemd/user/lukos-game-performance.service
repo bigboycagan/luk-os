@@ -1,0 +1,7 @@
+[Unit]
+Description=Performance profile while a game runs
+PartOf=gamemoded.service
+
+[Service]
+Type=exec
+ExecStart=/usr/libexec/lukos-game-performance

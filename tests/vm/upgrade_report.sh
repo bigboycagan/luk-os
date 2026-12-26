@@ -25,7 +25,8 @@ elif [[ ! -e "${state}/returned" ]]; then
     fi
     echo "order-after-upgrade $(names)"
     touch "${state}/returned"
-    bootc rollback 2>&1 | sed 's/^/log /'
+    # What the Control Center runs.
+    rpm-ostree rollback 2>&1 | sed 's/^/log /'
     systemctl reboot
     exit
 else

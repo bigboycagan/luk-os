@@ -84,7 +84,7 @@ Results so far, repeated by GitHub Actions for every change:
 | The menu with Secure Boot on and the key not confirmed | passed by hand in QEMU |
 | BitLocker with protection on | not tested |
 | Full disk, MBR disk and second installation refused | passed on disk files |
-| Boot order after an update and after a rollback | not tested |
+| Update to the published system and return, with the boot order kept | passed |
 | A real Windows 11 installation | not tested |
 
 The stand-in for Windows is its partition layout with test files and a small
