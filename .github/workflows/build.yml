@@ -42,6 +42,8 @@ jobs:
           sudo apt-get install -y qemu-system-x86 ovmf efi-shell-x64 mtools ntfs-3g imagemagick skopeo grub-efi-amd64-bin grub-common
       - run: sudo "$(command -v just)" build
       - run: sudo "$(command -v just)" ${{ matrix.test }}
+      - if: matrix.test == 'smoke'
+        run: sudo "$(command -v just)" developer
       - if: always() && matrix.test != 'smoke'
         run: sudo chmod -R a+rX output
       - if: always() && matrix.test != 'smoke'

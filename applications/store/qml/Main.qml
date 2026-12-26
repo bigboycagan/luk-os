@@ -20,12 +20,16 @@ Controls.ApplicationWindow {
         { name: i18n("Installed"), icon: "checkmark-symbolic" }
     ]
     property int current: 0
+    // The page for developers has a list of all applications behind a button.
+    property bool allForDevelopers: false
+    readonly property bool forDevelopers: places[current].category === "Development" && !allForDevelopers
     // The application whose page covers the list; empty for none.
     property string application
 
     function go(index: int): void {
         search.text = "";
         application = "";
+        allForDevelopers = false;
         current = index;
     }
 
@@ -39,6 +43,10 @@ Controls.ApplicationWindow {
 
     Store {
         id: store
+    }
+
+    Developer {
+        id: developer
     }
 
     Shortcut {
@@ -107,10 +115,17 @@ Controls.ApplicationWindow {
         Rectangle {
             id: notice
 
+            readonly property var developerProblems: ({
+                    "not-ready": i18n("Homebrew is still being prepared. Try again in a minute."),
+                    "other-person": i18n("Only the first user of this computer can install languages here."),
+                    remove: i18n("It could not be removed. Something else may need it.")
+                })
+            readonly property string problem: store.problem || (developer.problem.length > 0 ? developerProblems[developer.problem] ?? i18n("The installation stopped. Check the internet connection and try again.") : "")
+
             width: parent.width
             height: visible ? Math.max(message.implicitHeight + 24, 48) : 0
             color: Tokens.surfaceRaised
-            visible: store.problem.length > 0
+            visible: problem.length > 0
 
             Accessible.role: Accessible.AlertMessage
             Accessible.name: message.text
@@ -125,7 +140,7 @@ Controls.ApplicationWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 color: Tokens.error
                 elide: Text.ElideNone
-                text: store.problem
+                text: notice.problem
                 wrapMode: Text.Wrap
             }
 
@@ -136,7 +151,10 @@ Controls.ApplicationWindow {
                 anchors.rightMargin: 22
                 anchors.verticalCenter: parent.verticalCenter
                 text: i18n("Close")
-                onClicked: store.dismissProblem()
+                onClicked: {
+                    store.dismissProblem();
+                    developer.dismissProblem();
+                }
             }
         }
 
@@ -149,7 +167,13 @@ Controls.ApplicationWindow {
             anchors.bottom: parent.bottom
             width: parent.width
             visible: root.application.length === 0
-            sourceComponent: !store.ready ? waiting : search.text.trim().length > 0 ? results : root.places[root.current].category ? category : root.current === 0 ? discover : installed
+            sourceComponent: {
+                const searching = search.text.trim().length > 0;
+                if (root.forDevelopers && !searching) {
+                    return forDevelopers;
+                }
+                return !store.ready ? waiting : searching ? results : root.places[root.current].category ? category : root.current === 0 ? discover : installed;
+            }
         }
 
         Loader {
@@ -191,6 +215,18 @@ Controls.ApplicationWindow {
         DiscoverPage {
             store: store
             title: i18n("Discover")
+            onChosen: id => root.application = id
+        }
+    }
+
+    Component {
+        id: forDevelopers
+
+        DeveloperPage {
+            developer: developer
+            store: store
+            title: i18n("Development")
+            onAllRequested: root.allForDevelopers = true
             onChosen: id => root.application = id
         }
     }

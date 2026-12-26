@@ -23,6 +23,7 @@ qt_add_qml_module(lukos-store
     URI org.lukos.store
     SOURCES
         src/catalogue.cpp src/catalogue.h
+        src/developer.cpp src/developer.h
         src/flathub.cpp src/flathub.h
         src/store.cpp src/store.h
     QML_FILES
@@ -32,9 +33,11 @@ qt_add_qml_module(lukos-store
         qml/AppGrid.qml
         qml/AppIcon.qml
         qml/AppPage.qml
+        qml/DeveloperPage.qml
         qml/DiscoverPage.qml
         qml/InstalledPage.qml
         qml/ListPage.qml
+        qml/ToolActions.qml
 )
 target_include_directories(lukos-store PRIVATE src)
 target_link_libraries(lukos-store PRIVATE
@@ -42,6 +45,8 @@ target_link_libraries(lukos-store PRIVATE
     Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 KF6::I18n KF6::I18nQml)
 
 install(TARGETS lukos-store)
+install(PROGRAMS developer/lukos-developer DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
+install(DIRECTORY developer/python DESTINATION ${CMAKE_INSTALL_DATADIR}/lukos/examples)
 install(FILES org.lukos.store.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
 enable_testing()

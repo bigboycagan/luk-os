@@ -6,15 +6,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "%1 update"
-msgid_plural "%1 updates"
-msgstr[0] "%1 güncelleme"
-
 msgid "%1 %"
 msgstr "%%1"
 
 msgid "%1 download, %2 on the disk"
 msgstr "%1 indirilecek, diskte %2"
+
+msgid "%1 update"
+msgid_plural "%1 updates"
+msgstr[0] "%1 güncelleme"
 
 msgid "%1, checked by Flathub"
 msgstr "%1, Flathub tarafından doğrulandı"
@@ -22,14 +22,32 @@ msgstr "%1, Flathub tarafından doğrulandı"
 msgid "%1, not checked by Flathub: somebody else may have packaged it"
 msgstr "%1, Flathub tarafından doğrulanmadı: paketi başkası hazırlamış olabilir"
 
+msgid ".NET, for applications and services"
+msgstr ".NET, uygulamalar ve servisler için"
+
+msgid "Adding support to VS Code…"
+msgstr "VS Code'a destek ekleniyor…"
+
+msgid "Already in LUK OS"
+msgstr "LUK OS'ta hazır gelenler"
+
+msgid "Ansible"
+msgstr "Ansible"
+
 msgid "Application to show, such as appstream:org.videolan.VLC"
 msgstr "Gösterilecek uygulama, örneğin appstream:org.videolan.VLC"
+
+msgid "Applications"
+msgstr "Uygulamalar"
 
 msgid "Asking Flathub…"
 msgstr "Flathub'a soruluyor…"
 
 msgid "Back"
 msgstr "Geri"
+
+msgid "C#"
+msgstr "C#"
 
 msgid "Can read all your files"
 msgstr "Bütün dosyalarını okuyabilir"
@@ -70,6 +88,9 @@ msgstr "Geliştirme"
 msgid "Discover"
 msgstr "Keşfet"
 
+msgid "Editor and other languages"
+msgstr "Editör ve diğer diller"
+
 msgid "Every day"
 msgstr "Günlük kullanım"
 
@@ -79,14 +100,29 @@ msgstr "Bu uygulama Flathub listesinde yok."
 msgid "Flathub's signature check is turned off on this computer, so nothing is installed from it."
 msgstr "Bu bilgisayarda Flathub'ın imza denetimi kapalı, bu yüzden oradan hiçbir şey kurulmaz."
 
+msgid "For fast and safe system programs"
+msgstr "Hızlı ve güvenli sistem programları için"
+
+msgid "For network programs and servers"
+msgstr "Ağ programları ve sunucular için"
+
 msgid "Games"
 msgstr "Oyunlar"
 
 msgid "Getting the list of applications…"
 msgstr "Uygulama listesi alınıyor…"
 
+msgid "Git"
+msgstr "Git"
+
+msgid "Go"
+msgstr "Go"
+
 msgid "Graphics"
 msgstr "Grafik"
+
+msgid "Homebrew is still being prepared. Try again in a minute."
+msgstr "Homebrew hâlâ hazırlanıyor. Bir dakika sonra tekrar dene."
 
 msgid "Install"
 msgstr "Kur"
@@ -97,14 +133,38 @@ msgstr "Kurulu"
 msgid "Installed version"
 msgstr "Kurulu sürüm"
 
+msgid "Installing VS Code…"
+msgstr "VS Code kuruluyor…"
+
+msgid "Installing the language…"
+msgstr "Dil kuruluyor…"
+
 msgid "Internet"
 msgstr "İnternet"
+
+msgid "It could not be removed. Something else may need it."
+msgstr "Kaldırılamadı. Başka bir program ona ihtiyaç duyuyor olabilir."
+
+msgid "Java"
+msgstr "Java"
+
+msgid "JavaScript and TypeScript"
+msgstr "JavaScript ve TypeScript"
 
 msgid "Keep"
 msgstr "Vazgeç"
 
+msgid "Keeps every version of your code"
+msgstr "Kodunun her sürümünü saklar"
+
 msgid "License"
 msgstr "Lisans"
+
+msgid "Microsoft's editor. The languages below install it too."
+msgstr "Microsoft'un editörü. Aşağıdaki dilleri kurunca o da kurulur."
+
+msgid "Node.js and npm, for websites and servers"
+msgstr "Node.js ve npm, web siteleri ve sunucular için"
 
 msgid "Not open source"
 msgstr "Açık kaynak değil"
@@ -118,11 +178,20 @@ msgstr "Mağazadan henüz bir şey kurulmadı."
 msgid "Nothing outside its own space."
 msgstr "Kendi alanının dışında hiçbir şey."
 
+msgid "Only the first user of this computer can install languages here."
+msgstr "Buradan yalnızca bu bilgisayarın ilk kullanıcısı dil kurabilir."
+
 msgid "Open"
 msgstr "Aç"
 
 msgid "Open source, %1"
 msgstr "Açık kaynak, %1"
+
+msgid "OpenJDK, for large applications and Minecraft mods"
+msgstr "OpenJDK, büyük uygulamalar ve Minecraft modları için"
+
+msgid "Other Linux systems in boxes, without touching this one"
+msgstr "Bu sisteme dokunmadan, kutular içinde başka Linux sistemleri"
 
 msgid "Play"
 msgstr "Oyna"
@@ -130,11 +199,17 @@ msgstr "Oyna"
 msgid "Plays sound and can use the microphone"
 msgstr "Ses çalar ve mikrofonu kullanabilir"
 
+msgid "Podman and Distrobox"
+msgstr "Podman ve Distrobox"
+
 msgid "Remove"
 msgstr "Kaldır"
 
 msgid "Remove %1? The files that it saved in your home folder stay."
 msgstr "%1 kaldırılsın mı? Ev klasörüne kaydettiği dosyalar kalır."
+
+msgid "Removing…"
+msgstr "Kaldırılıyor…"
 
 msgid "Results"
 msgstr "Sonuçlar"
@@ -142,8 +217,20 @@ msgstr "Sonuçlar"
 msgid "Run networks and servers"
 msgstr "Ağ ve sunucu yönet"
 
+msgid "Rust"
+msgstr "Rust"
+
 msgid "Search"
 msgstr "Ara"
+
+msgid "Sets up many computers the same way"
+msgstr "Birçok bilgisayarı aynı şekilde kurar"
+
+msgid "Show all"
+msgstr "Tümünü göster"
+
+msgid "Show what happens on your network"
+msgstr "Ağında neler olduğunu gösterir"
 
 msgid "Size"
 msgstr "Boyut"
@@ -154,14 +241,29 @@ msgstr "Bir şeyler ters gitti."
 msgid "Sound and video"
 msgstr "Ses ve video"
 
+msgid "Start with Python"
+msgstr "Python ile başla"
+
+msgid "Start writing"
+msgstr "Yazmaya başla"
+
 msgid "Store"
 msgstr "Mağaza"
+
+msgid "The installation stopped. Check the internet connection and try again."
+msgstr "Kurulum durdu. İnternet bağlantısını kontrol edip tekrar dene."
+
+msgid "The language most people learn first, and a good one for looking after systems and networks. This installs VS Code with Python support and uv, which adds packages to your projects. Start writing then opens three small programs, ready to run."
+msgstr "Çoğu kişinin ilk öğrendiği dil, sistem ve ağ işlerinde de çok işe yarar. Bu düğme VS Code'u Python desteğiyle kurar, projelerine paket eklemen için uv'yi de getirir. Kurulunca Yazmaya başla düğmesi, çalıştırmaya hazır üç küçük program açar."
 
 msgid "The list of applications is not here yet. It comes from Flathub, so this needs the internet."
 msgstr "Uygulama listesi henüz yok. Liste Flathub'dan geldiği için internet gerekir."
 
 msgid "There is no connection to Flathub. Check the internet connection."
 msgstr "Flathub'a bağlanılamıyor. İnternet bağlantısını denetle."
+
+msgid "These come through Homebrew, are installed only for you, and are kept up to date."
+msgstr "Bunlar Homebrew ile gelir, yalnızca senin için kurulur ve güncel tutulur."
 
 msgid "Tools"
 msgstr "Araçlar"
@@ -184,6 +286,12 @@ msgstr "Oyun kumandası kullanır"
 msgid "Uses the network"
 msgstr "Ağı kullanır"
 
+msgid "VS Code"
+msgstr "VS Code"
+
+msgid "Virtual machines"
+msgstr "Sanal makineler"
+
 msgid "Waiting…"
 msgstr "Sırada bekliyor…"
 
@@ -192,6 +300,12 @@ msgstr "Web sitesi"
 
 msgid "What it may do"
 msgstr "Neler yapabilir"
+
+msgid "Whole computers in a window, with Virtual Machine Manager"
+msgstr "Sanal Makine Yöneticisi ile pencere içinde bütün bir bilgisayar"
+
+msgid "Wireshark and Nmap"
+msgstr "Wireshark ve Nmap"
 
 msgid "Work"
 msgstr "Ofis"

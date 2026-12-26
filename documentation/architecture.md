@@ -118,6 +118,14 @@ check is on. The Store shows each application's permissions before
 installation. It cannot install RPMs, scripts or downloaded files. Bazaar, the
 store in Bazzite, is removed.
 
+Its page for developers is the one exception. `applications/store/developer` sets
+up Python, Node.js, Go, Rust, Java, C# and VS Code through Homebrew, which is
+already in Bazzite. The list is fixed, nothing runs with administrator rights, and
+Homebrew checks a SHA-256 sum of every download. VS Code's recipe comes from
+Universal Blue, because Homebrew's own is for macOS; only that one recipe is
+trusted, and the program itself comes from Microsoft's server. Its license does not
+allow LUK OS to include it.
+
 ## FROST Browser integration
 
 The browser stays a separate project. LUK OS consumes its releases:

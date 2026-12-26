@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# Sets up programming languages for the person who runs it, without administrator
+# rights. Used by the Store's page for developers.
+#
+# Usage: lukos-developer list            prints the names that are installed
+#        lukos-developer install NAME    prints "step ..." lines while it works
+#        lukos-developer remove NAME
+#        lukos-developer open NAME       opens the editor
+#
+# Everything comes through Homebrew, which checks a SHA-256 sum of each download
+# and keeps it up to date. VS Code comes from Microsoft's own server.
+set -euo pipefail
+
+prefix=/home/linuxbrew/.linuxbrew
+brew="${prefix}/bin/brew"
+code="${prefix}/bin/code"
+editor=visual-studio-code-linux
+examples=/usr/share/lukos/examples
+log="${XDG_STATE_HOME:-${HOME}/.local/state}/lukos-developer.log"
+export HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_ASK=1 NONINTERACTIVE=1
+
+declare -A formula=(
+    [python]=uv [node]=node [go]=go [rust]=rust [java]=openjdk [csharp]=dotnet
+)
+declare -A extension=(
+    [python]=ms-python.python [go]=golang.go [rust]=rust-lang.rust-analyzer
+    [java]=vscjava.vscode-java-pack [csharp]=ms-dotnettools.csharp
+)
+
+fail() {
+    echo "error $1"
+    exit 1
+}
+
+present() {
+    if [[ "$1" == vscode ]]; then
+        [[ -d "${prefix}/Caskroom/${editor}" && -x "${code}" ]]
+    else
+        [[ -d "${prefix}/Cellar/${formula[$1]}" ]]
+    fi
+}
+
+need_homebrew() {
+    [[ -x "${brew}" ]] || fail not-ready
+    # Homebrew belongs to the first person on the computer.
+    [[ -w "${prefix}" ]] || fail other-person
+    mkdir -p "$(dirname "${log}")"
+    : >"${log}"
+}
+
+quietly() { "$@" >>"${log}" 2>&1 </dev/null; }
+
+install_editor() {
+    if ! present vscode; then
+        echo "step editor"
+        # Trusts this one program and nothing else from the same place.
+        quietly "${brew}" trust --cask "ublue-os/tap/${editor}" || fail editor
+        quietly "${brew}" install --cask "ublue-os/tap/${editor}" || fail editor
+    fi
+}
+
+install() {
+    need_homebrew
+    install_editor
+    [[ "$1" != vscode ]] || return 0
+    if ! present "$1"; then
+        echo "step language"
+        quietly "${brew}" install "${formula[$1]}" || fail language
+    fi
+    if [[ -n "${extension[$1]:-}" ]]; then
+        echo "step extension"
+        quietly "${code}" --install-extension "${extension[$1]}" || fail extension
+    fi
+}
+
+remove() {
+    need_homebrew
+    present "$1" || return 0
+    if [[ "$1" == vscode ]]; then
+        quietly "${brew}" uninstall --cask "${editor}" || fail remove
+        return 0
+    fi
+    if [[ -n "${extension[$1]:-}" ]] && present vscode; then
+        quietly "${code}" --uninstall-extension "${extension[$1]}" || true
+    fi
+    quietly "${brew}" uninstall "${formula[$1]}" || fail remove
+}
+
+open_editor() {
+    present vscode || fail editor
+    if [[ "$1" != python ]]; then
+        exec "${code}" --new-window
+    fi
+    # Three small programs to start with. Never written over once they are there.
+    local language=en folder
+    [[ "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" != tr* ]] || language="tr"
+    folder="$(xdg-user-dir DOCUMENTS)/Python"
+    if [[ ! -e "${folder}" ]]; then
+        mkdir -p "${folder}"
+        cp --no-preserve=mode "${examples}/python/${language}"/*.py "${folder}"
+    fi
+    local first=("${folder}"/1-*.py)
+    [[ -e "${first[0]}" ]] || exec "${code}" --new-window "${folder}"
+    exec "${code}" --new-window "${folder}" "${first[0]}"
+}
+
+action="${1:-}"
+name="${2:-}"
+if [[ "${action}" == list && $# -eq 1 ]]; then
+    for name in vscode "${!formula[@]}"; do
+        if present "${name}"; then echo "${name}"; fi
+    done
+    exit 0
+fi
+if [[ $# -ne 2 || ( "${name}" != vscode && -z "${formula[${name}]:-}" ) ]]; then
+    sed -n '5,8s/^# \{0,1\}//p' "$0" >&2
+    exit 2
+fi
+case "${action}" in
+install) install "${name}" ;;
+remove) remove "${name}" ;;
+open) open_editor "${name}" ;;
+*) exit 2 ;;
+esac

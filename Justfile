@@ -5,7 +5,7 @@ default:
 
 # Lint and unit tests; needs shellcheck and python3
 check:
-    shellcheck system/build.sh system/steps/*.sh tests/image/*.sh tests/vm/install.sh tests/vm/update.sh installer/*.sh live/*.sh
+    shellcheck system/build.sh system/steps/*.sh tests/image/*.sh tests/vm/install.sh tests/vm/update.sh installer/*.sh live/*.sh applications/store/developer/lukos-developer
     shellcheck --shell=bash --exclude=SC1091,SC2154 tests/vm/guest_report.sh tests/vm/install_report.sh tests/vm/installed_report.sh tests/vm/update_report.sh tests/vm/live_report.sh tests/vm/windows_disk.sh tests/vm/install_live.sh tests/vm/live.sh
     python3 -m unittest discover -s tests
 
@@ -16,6 +16,10 @@ build:
 # Checks that run inside the built image
 smoke:
     podman run --rm --volume ./tests/image:/tests:ro,z {{ image }} /tests/smoke.sh
+
+# Install every language of the Store's developer page; needs the internet
+developer:
+    podman run --rm --volume ./tests/image:/tests:ro,z {{ image }} /tests/developer.sh
 
 # Install to a disk file and boot it in QEMU; needs root
 vm:
