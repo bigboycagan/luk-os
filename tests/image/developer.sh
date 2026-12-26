@@ -54,9 +54,9 @@ done
 echo "ok    editor support"
 
 as_person /usr/libexec/lukos-developer remove go
-if as_person /usr/libexec/lukos-developer list | grep -qx go; then
-    echo "FAIL  go is still there"
+installed="$(as_person /usr/libexec/lukos-developer list)"
+if grep -qx go <<<"${installed}" || ! grep -qx python <<<"${installed}"; then
+    echo "FAIL  removing go left: ${installed}"
     exit 1
 fi
-as_person /usr/libexec/lukos-developer list | grep -qx python
 echo "ok    removing one language keeps the others"
