@@ -15,13 +15,20 @@ dnf5 -y --repo=fedora --repo=updates --setopt=tsflags=noscripts install \
     kernel-core kernel-modules kernel-modules-extra nvidia-gpu-firmware \
     dracut-live grub2-efi-x64-cdboot
 
-# No administrator rights and no way to get them: without those, nobody can
-# write to the computer's own disks from here. The empty password unlocks the
-# screen.
+# No administrator rights, so nobody can write to the computer's own disks from
+# here, except the installer to free space. The empty password unlocks the screen.
 useradd --create-home --comment "LUK OS" --shell /bin/bash luk
 passwd --delete luk
 install -d /etc/sddm.conf.d
 printf '[Autologin]\nUser=luk\nSession=plasma\n' >/etc/sddm.conf.d/live.conf
+
+install -D -t /usr/lib/lukos-installer /ctx/installer/{install.py,partition.py,boot-entry.sh}
+install -D -m 644 -t /usr/share/polkit-1/actions /ctx/live/org.lukos.installer.policy
+favourites=/usr/share/kde-settings/kde-profile/default/xdg/kicker-extra-favoritesrc
+sed -i 's/^Prepend=/&org.lukos.installer.desktop;/' "${favourites}"
+grep -q org.lukos.installer "${favourites}"
+install -d -o luk -g luk /home/luk/Desktop
+install -o luk -g luk -m 755 -t /home/luk/Desktop /usr/share/applications/org.lukos.installer.desktop
 
 # Work on disks, and updates of a system that is gone after a restart.
 systemctl mask \
@@ -48,6 +55,6 @@ efi=/usr/lib/lukos-live/EFI/BOOT
 install -d "${efi}"
 cp /usr/lib/efi/shim/*/EFI/BOOT/BOOTX64.EFI /usr/lib/efi/shim/*/EFI/fedora/mmx64.efi "${efi}"
 cp /usr/lib/efi/grub2/*/EFI/fedora/gcdx64.efi "${efi}/grubx64.efi"
-cp /ctx/grub.cfg "${efi}"
+cp /ctx/live/grub.cfg "${efi}"
 
 dnf5 clean all

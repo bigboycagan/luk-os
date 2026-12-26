@@ -1,10 +1,24 @@
-# LUK OS as it starts from a USB stick, to try it. Made into an ISO by make_iso.sh.
+# LUK OS as it starts from a USB stick, to try or install it. Made into an ISO by
+# make_iso.sh. Built from the top folder of the repository.
 ARG IMAGE=localhost/luk-os-nvidia:dev
 
 FROM scratch AS source
-COPY build.sh grub.cfg /
+COPY live /live
+COPY installer /installer
+
+# The window of the installer. It is not part of an installed system.
+FROM ${IMAGE} AS window
+RUN dnf5 --assumeyes --setopt=install_weak_deps=False install \
+    cmake gcc-c++ ninja-build kf6-ki18n-devel qt6-qtbase-devel qt6-qtdeclarative-devel
+COPY applications/installer /installer
+RUN cmake -S /installer -B /tmp/build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    && cmake --build /tmp/build \
+    && ctest --test-dir /tmp/build --output-on-failure \
+    && DESTDIR=/out cmake --install /tmp/build --strip
 
 FROM ${IMAGE}
+COPY --from=window /out/usr /usr
 RUN --mount=type=bind,from=source,source=/,target=/ctx \
     --mount=type=tmpfs,target=/tmp \
-    /ctx/build.sh
+    /ctx/live/build.sh

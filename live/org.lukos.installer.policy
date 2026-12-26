@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- The only thing that the person at the live system may do as administrator.
+     The program adds partitions to free space and touches no others. -->
+<policyconfig>
+  <action id="org.lukos.installer.run">
+    <description>Install LUK OS</description>
+    <message>Installing LUK OS needs administrator rights</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/lukos-installer/install.py</annotate>
+  </action>
+</policyconfig>

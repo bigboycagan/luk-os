@@ -3,7 +3,7 @@
 
 The check script is handed to systemd as a credential through SMBIOS, so the
 tested disk is exactly what a user would install. Changes to the disk are
-discarded, except in the dual-boot and live tests.
+discarded, except in the live and installation tests.
 """
 
 import argparse
@@ -20,8 +20,12 @@ from pathlib import Path
 
 FIRMWARE = Path("/usr/share/OVMF")
 TIMEOUT_SECONDS = 900
+INSTALL_TIMEOUT_SECONDS = 3000
 # Time for the login screen to draw after its service has started.
 SETTLE_SECONDS = 20
+# "gizli disk" by the places of the keys on a Turkish keyboard, where i is not in
+# its usual place.
+PASSPHRASE_KEYS = "g apostrophe z l apostrophe spc d apostrophe s k ret".split()
 # These describe the NVIDIA GPU to containers, and the test machine has none.
 FAIL_WITHOUT_NVIDIA_GPU = {"nvidia-cdi-refresh.path", "nvidia-cdi-refresh.service"}
 
@@ -31,29 +35,35 @@ def credential(name, text):
     return ["-smbios", f"type=11,value=io.systemd.credential.binary:{name}={value}"]
 
 
-def signed_in_arguments():
-    """Adds a user for this start only and signs in, to look at the desktop."""
+def signed_in_arguments(installed):
+    """Signs in, to look at the desktop. Adds a user for this start if there is none."""
+    user = "cagan" if installed else "test"
+    sign_in = (
+        "f /etc/sddm.conf.d/test.conf 0644 root root - "
+        f"[Autologin]\\nUser={user}\\nSession=plasma\\n\n"
+    )
+    if installed:
+        return credential("tmpfiles.extra", sign_in)
     return credential(
         "sysusers.extra", 'u test 1000 "Test" /var/home/test /bin/bash\n'
     ) + credential(
         "tmpfiles.extra",
         "C /var/home/test 0700 test test - /etc/skel\n"
-        "Z /var/home/test - test test\n"
-        "f /etc/sddm.conf.d/test.conf 0644 root root - "
-        "[Autologin]\\nUser=test\\nSession=plasma\\n\n",
+        "Z /var/home/test - test test\n" + sign_in,
     )
 
 
-def guest_check_arguments(dual_boot, update, live):
+def guest_check_arguments(update, live, install, installed):
     here = Path(__file__).parent
-    script = (here / "guest_report.sh").read_text()
-    if dual_boot:
-        entry = (here.parent.parent / "installer" / "boot-entry.sh").read_text()
-        script += f"LUKOS_BOOT_ENTRY={shlex.quote(entry)}\n"
-        script += (here / "boot_order_report.sh").read_text()
+    script = "echo started yes\n" + (here / "guest_report.sh").read_text()
+    if install:
+        script += f"LUKOS_TEST_KEY={shlex.quote(install.read_text().strip())}\n"
+        script += (here / "install_report.sh").read_text()
+    if installed:
+        script += (here / "installed_report.sh").read_text()
     if update:
         script += "set -o pipefail\n" + (here / "update_report.sh").read_text()
-    if live:
+    if live and not install:
         script += (here / "live_report.sh").read_text()
     script += "echo finished yes\n"
     encoded = base64.b64encode(gzip.compress(script.encode(), mtime=0)).decode()
@@ -68,14 +78,10 @@ def guest_check_arguments(dual_boot, update, live):
     )
 
 
-def start(disk, output, chooser, desktop, update, live):
-    snapshot = "off" if chooser or live else "on"
+def start(output, arguments):
+    live = arguments.live
+    snapshot = "off" if live or arguments.installed else "on"
     boot_drive = []
-    if chooser:
-        boot_drive = [
-            "-drive", f"if=none,id=boot,format=raw,readonly=on,file={chooser}",
-            "-device", "virtio-blk-pci,drive=boot,bootindex=0",
-        ]  # fmt: skip
     if live:
         boot_drive = [
             "-device", "qemu-xhci",
@@ -83,10 +89,12 @@ def start(disk, output, chooser, desktop, update, live):
             "-device", "usb-storage,drive=boot,bootindex=0",
         ]  # fmt: skip
     update_drive = []
-    if update:
-        update_drive = ["-drive", f"if=virtio,format=raw,readonly=on,file={update}"]
-    variables = output / "firmware-variables.fd"
-    shutil.copy(FIRMWARE / "OVMF_VARS_4M.fd", variables)
+    if arguments.update:
+        update_drive = ["-drive", f"if=virtio,format=raw,readonly=on,file={arguments.update}"]
+    # Holds the boot menu, so the installed system has to find the same one.
+    variables = arguments.variables or output / "firmware-variables.fd"
+    if not arguments.installed:
+        shutil.copy(FIRMWARE / "OVMF_VARS_4M.fd", variables)
     acceleration = "kvm" if os.access("/dev/kvm", os.W_OK) else "tcg"
     print(f"acceleration: {acceleration}")
     return subprocess.Popen(
@@ -98,7 +106,7 @@ def start(disk, output, chooser, desktop, update, live):
             "-m", "6G",
             "-drive", f"if=pflash,format=raw,readonly=on,file={FIRMWARE}/OVMF_CODE_4M.fd",
             "-drive", f"if=pflash,format=raw,file={variables}",
-            "-drive", f"if=virtio,format=raw,snapshot={snapshot},file={disk}",
+            "-drive", f"if=virtio,format=raw,snapshot={snapshot},file={arguments.disk}",
             *boot_drive,
             *update_drive,
             "-nic", "user,model=virtio-net-pci",
@@ -109,8 +117,10 @@ def start(disk, output, chooser, desktop, update, live):
             "-chardev", f"file,id=report,path={output}/report.txt",
             "-device", "virtserialport,chardev=report,name=lukos.report",
             "-monitor", f"unix:{output}/monitor.sock,server,nowait",
-            *guest_check_arguments(dual_boot=bool(chooser), update=bool(update), live=bool(live)),
-            *(signed_in_arguments() if desktop and not live else []),
+            *guest_check_arguments(
+                bool(arguments.update), bool(live), arguments.install, arguments.installed
+            ),
+            *(signed_in_arguments(arguments.installed) if arguments.desktop and not live else []),
         ]
     )  # fmt: skip
 
@@ -127,15 +137,15 @@ def stop(machine, output):
     machine.wait()
 
 
-def monitor(output, command):
+def monitor(output, command, settle=2):
     with socket.socket(socket.AF_UNIX) as connection:
         connection.connect(str(output / "monitor.sock"))
         connection.sendall(f"{command}\n".encode())
-        time.sleep(2)
+        time.sleep(settle)
 
 
-def wait_for_report(machine, report):
-    deadline = time.monotonic() + TIMEOUT_SECONDS
+def wait_for_report(machine, report, timeout):
+    deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if machine.poll() is not None:
             return False
@@ -143,6 +153,17 @@ def wait_for_report(machine, report):
             return True
         time.sleep(2)
     return False
+
+
+def unlock(machine, output, report):
+    """Types the disk's password until the system is there to report."""
+    for attempt in range(8):
+        time.sleep(30)
+        if machine.poll() is not None or (report.exists() and report.stat().st_size):
+            return
+        monitor(output, f"screendump {output}/unlock-{attempt}.png -f png")
+        for key in PASSPHRASE_KEYS:
+            monitor(output, f"sendkey {key}", settle=0.3)
 
 
 def problems(report, arguments):
@@ -168,7 +189,7 @@ def problems(report, arguments):
     }
     if arguments.desktop:
         expected |= {"desktop": "active", "widget-errors": "0", "meta-a-owners": "1"}
-    if arguments.live:
+    if arguments.live and not arguments.install:
         expected |= {
             "disk-mounts": "0",
             "user-mounts-disk": "no",
@@ -183,10 +204,26 @@ def problems(report, arguments):
             "after-rollback": "first",
             "kept-by-rollback": "yes",
         }
-    if arguments.dual_boot:
+    if arguments.install:
+        expected |= {
+            "disk-offered": "/dev/vda",
+            "refused": "signature",
+            "partitions-after-refusal": "5",
+            "installed": "done",
+            "left-mounted": "0",
+        }
+    if arguments.installed:
         expected |= {
             "efi-mount": "LUKOS-EFI",
-            "mounted": "6 7 8",
+            "windows-mounted": "0",
+            "encrypted": "1",
+            "password": "works",
+            "person": "cagan:Çağan:/var/home/cagan",
+            "administrator": "1",
+            "computer": "deneme",
+            "language": "tr_TR.UTF-8",
+            "time-zone": "Europe/Istanbul",
+            "updates-from": "ghcr.io/bigboycagan/luk-os-nvidia:stable containerPolicy",
             "first-boot": "Windows Boot Manager",
             "last-boot": "LUK OS",
             "luk-entries": "1",
@@ -204,12 +241,6 @@ def main():
     parser.add_argument("disk", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument(
-        "--dual-boot",
-        type=Path,
-        metavar="CHOOSER",
-        help="start from this disk, keep changes and check the boot order",
-    )
-    parser.add_argument(
         "--desktop", action="store_true", help="sign in and check the desktop"
     )
     parser.add_argument(
@@ -224,23 +255,31 @@ def main():
         metavar="ISO",
         help="start this USB image instead of the disk, and check the desktop",
     )
+    parser.add_argument(
+        "--install",
+        type=Path,
+        metavar="KEY",
+        help="with --live: install to the disk, from a local registry signed with this key",
+    )
+    parser.add_argument(
+        "--installed", action="store_true", help="start the system that --install made"
+    )
+    parser.add_argument(
+        "--variables", type=Path, metavar="FILE", help="keep the firmware's settings here"
+    )
     arguments = parser.parse_args()
-    arguments.desktop = arguments.desktop or bool(arguments.live)
+    arguments.desktop = arguments.desktop or bool(arguments.live) or arguments.installed
 
     output = arguments.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     report = output / "report.txt"
 
-    machine = start(
-        arguments.disk,
-        output,
-        arguments.dual_boot,
-        arguments.desktop,
-        arguments.update,
-        arguments.live,
-    )
+    machine = start(output, arguments)
+    timeout = INSTALL_TIMEOUT_SECONDS if arguments.install else TIMEOUT_SECONDS
     try:
-        if wait_for_report(machine, report):
+        if arguments.installed:
+            unlock(machine, output, report)
+        if wait_for_report(machine, report, timeout):
             time.sleep(SETTLE_SECONDS * (3 if arguments.desktop else 1))
         if machine.poll() is None:
             monitor(output, f"screendump {output}/screen.png -f png")

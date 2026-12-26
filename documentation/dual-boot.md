@@ -54,9 +54,11 @@ Results so far, repeated by GitHub Actions for every change:
 
 | Test | Result |
 | --- | --- |
-| Existing partitions and their table entries unchanged by the installation | passed |
+| Existing partitions and their table entries unchanged by the installer on the USB image | under test |
+| The installer undoes its own partitions when the system is not signed with the right key | under test |
+| The installed, encrypted system starts from its own boot entry | under test |
 | The same after starting and using LUK OS | passed |
-| Windows first, LUK OS last in the boot order after setting the entry twice | passed |
+| Windows first, LUK OS last in the boot order | passed |
 | Full disk, MBR disk and second installation refused | passed on disk files |
 | Boot order after an update and after a rollback | not tested |
 | A real Windows 11 installation | not tested |

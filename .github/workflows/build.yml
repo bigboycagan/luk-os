@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [smoke, vm, update, dual-boot, live]
+        test: [smoke, vm, update, live, install]
     name: ${{ matrix.test }}
     runs-on: ubuntu-26.04
     timeout-minutes: 90

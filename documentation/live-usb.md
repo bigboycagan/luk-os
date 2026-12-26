@@ -1,14 +1,17 @@
-# Try LUK OS from a USB stick
+# Try or install LUK OS from a USB stick
 
-The USB image starts LUK OS without installing it. **It is under development and
-has only been started in a virtual machine.** There is no installer on it yet.
+The USB image starts LUK OS without installing it, and can install it. **It is
+under development and has only been used in a virtual machine.** Do not install it
+on a computer with Windows before the tests in [dual-boot.md](dual-boot.md) are
+complete.
 
 ## What it does to the computer
 
-Nothing is written to the computer's own disks:
+Unless you start the installer, nothing is written to the computer's own disks:
 
-- The session's user has no administrator rights and cannot get them, so Windows
-  drives cannot be opened or changed from it.
+- The session's user has no administrator rights, so Windows drives cannot be
+  opened or changed from it. The installer is the one exception, and it can only
+  add partitions to free space.
 - Encrypted, RAID and LVM disks are not opened, and maintenance of disks is off.
 - The loader that would add an entry to the firmware's boot menu is left out.
 
@@ -49,7 +52,27 @@ The stick is erased. The computer is not.
    first. Changing firmware settings can make Windows ask for it.
 2. In Windows choose Settings > System > Recovery > Advanced startup, then Use a
    device, then the stick. Secure Boot stays on.
-3. Choose Try LUK OS.
+3. Choose Try or install LUK OS.
+
+## Install it
+
+Install LUK OS is on the desktop and in the launcher. Prepare the computer first,
+as described in [dual-boot.md](dual-boot.md).
+
+1. Connect to the internet. The installer downloads the current system, about
+   5 GB, and refuses it unless it carries the LUK OS signature.
+2. The installer asks for language, keyboard, disk, account and disk encryption.
+   It lists only disks with 64 GB of unallocated space in one piece as usable.
+3. If Secure Boot is on, it shows a code at the end. The next start shows a blue
+   screen once: choose Enroll MOK, Continue, Yes, type the code, and Reboot. This
+   makes the firmware accept the kernel, and Secure Boot stays on.
+4. Choose LUK OS in the firmware's boot menu. Windows stays the default.
+
+If the installation fails or the download stops, the installer removes the
+partitions it had added. After a power cut it cannot; delete the partitions named
+LUKOS-EFI, LUKOS-BOOT and LUKOS-ROOT in Windows Disk Management.
+
+## Go back
 
 To go back, shut down, remove the stick and start the computer. Windows is still
 the default.

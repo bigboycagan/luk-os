@@ -64,7 +64,7 @@ class BrandingTest(unittest.TestCase):
     def test_every_widget_text_is_translated(self):
         widgets = (BRANDING / "files/usr/share/plasma/plasmoids").iterdir()
         sources = {f"plasma_applet_{widget.name}": widget for widget in widgets}
-        for name in ("control-center", "store"):
+        for name in ("control-center", "installer", "store"):
             sources[f"lukos-{name}"] = APPLICATIONS / name
         for domain, folder in sources.items():
             files = [*folder.rglob("*.qml"), *folder.rglob("*.cpp")]

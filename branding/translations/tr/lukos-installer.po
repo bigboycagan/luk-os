@@ -1,0 +1,268 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+msgid "%1 in total, %2 free"
+msgstr "Toplam %1, boş %2"
+
+msgid "%1 of %2 downloaded"
+msgstr "%1 / %2 indirildi"
+
+msgid "%1. Windows is on this disk and stays."
+msgstr "%1. Windows bu diskte ve kalıyor."
+
+msgid "A blue screen appears once after the restart. Choose Enroll MOK, Continue, Yes, type this code and choose Reboot. That lets Secure Boot accept LUK OS, and Secure Boot stays on."
+msgstr "Yeniden başlatınca bir kez mavi bir ekran çıkar. Sırayla Enroll MOK, Continue ve Yes'i seç, bu kodu yaz, sonra Reboot'u seç. Böylece Secure Boot, LUK OS'u kabul eder ve açık kalır."
+
+msgid "A name cannot contain a colon or a comma."
+msgstr "Adda iki nokta veya virgül olamaz."
+
+msgid "Adding LUK OS to the boot menu…"
+msgstr "LUK OS açılış menüsüne ekleniyor…"
+
+msgid "Anyone who gets hold of the computer can read your files on LUK OS."
+msgstr "Bilgisayarı eline geçiren herkes LUK OS'taki dosyalarını okuyabilir."
+
+msgid "At least 8 characters. A few words are easier to remember and harder to guess."
+msgstr "En az 8 karakter. Birkaç kelimeyi hatırlamak daha kolay, tahmin etmek daha zordur."
+
+msgid "At least 8 characters. It is also asked when you change the system."
+msgstr "En az 8 karakter. Sistemde değişiklik yaparken de sorulur."
+
+msgid "Back"
+msgstr "Geri"
+
+msgid "Back to the choices"
+msgstr "Seçimlere dön"
+
+msgid "Checking the connection…"
+msgstr "Bağlantı kontrol ediliyor…"
+
+msgid "Continue"
+msgstr "Devam"
+
+msgid "Creating your account…"
+msgstr "Hesabın oluşturuluyor…"
+
+msgid "Disk"
+msgstr "Disk"
+
+msgid "Do not encrypt"
+msgstr "Şifresiz kur"
+
+msgid "Downloaded. The system is being written to the disk."
+msgstr "İndirildi. Sistem diske yazılıyor."
+
+msgid "Downloading and installing the system…"
+msgstr "Sistem indiriliyor ve kuruluyor…"
+
+msgid "Encrypt LUK OS"
+msgstr "LUK OS'u şifrele"
+
+msgid "Encryption"
+msgstr "Disk şifreleme"
+
+msgid "Encryption password"
+msgstr "Disk şifresi"
+
+msgid "Encryption password again"
+msgstr "Disk şifresi, tekrar"
+
+msgid "Everything that was on the disk before is still there."
+msgstr "Diskte önceden olan her şey yerinde duruyor."
+
+msgid "German"
+msgstr "Almanca"
+
+msgid "Hide"
+msgstr "Gizle"
+
+msgid "How other devices on the network see it."
+msgstr "Ağdaki diğer cihazlar bu adı görür."
+
+msgid "How to start LUK OS"
+msgstr "LUK OS nasıl açılır"
+
+msgid "If the computer refuses to start it because of Secure Boot, its key has not been confirmed yet."
+msgstr "Bilgisayar Secure Boot yüzünden LUK OS'u açmıyorsa anahtarı henüz onaylanmamıştır."
+
+msgid "Install"
+msgstr "Kur"
+
+msgid "Installing LUK OS"
+msgstr "LUK OS kuruluyor"
+
+msgid "Keyboard"
+msgstr "Klavye"
+
+msgid "LUK OS cannot be installed here. It needs 64 GB of free space in one piece, a GPT partition table, and no other LUK OS on the disk."
+msgstr "LUK OS buraya kurulamaz. Tek parça 64 GB boş alan ve GPT bölüm tablosu gerekir, diskte başka bir LUK OS da olmamalı."
+
+msgid "LUK OS could not be reached. Check the internet connection and try again."
+msgstr "LUK OS'a ulaşılamadı. İnternet bağlantısını kontrol edip yeniden dene."
+
+msgid "LUK OS is already here"
+msgstr "LUK OS zaten burada"
+
+msgid "LUK OS is installed"
+msgstr "LUK OS kuruldu"
+
+msgid "LUK OS is installed, but it could not be added to the boot menu."
+msgstr "LUK OS kuruldu ama açılış menüsüne eklenemedi."
+
+msgid "LUK OS is installed, but its key could not be prepared for Secure Boot. It will not start until that is done."
+msgstr "LUK OS kuruldu ama Secure Boot anahtarı hazırlanamadı. Bu yapılana kadar açılmaz."
+
+msgid "LUK OS uses only free space. It does not delete, move or shrink anything that is on the disk."
+msgstr "LUK OS yalnızca boş alanı kullanır. Diskteki hiçbir şeyi silmez, taşımaz veya küçültmez."
+
+msgid "Language"
+msgstr "Dil"
+
+msgid "Language and region"
+msgstr "Dil ve bölge"
+
+msgid "Leave the computer on and the stick in."
+msgstr "Bilgisayarı kapatma ve USB belleği çıkarma."
+
+msgid "Look again"
+msgstr "Yeniden bak"
+
+msgid "Looking at the disks…"
+msgstr "Disklere bakılıyor…"
+
+msgid "Name of the computer"
+msgstr "Bilgisayarın adı"
+
+msgid "No disk was found."
+msgstr "Disk bulunamadı."
+
+msgid "No free space?"
+msgstr "Boş alan yok mu?"
+
+msgid "Nobody can read your files without this password, even with the disk in another computer. It is asked at every start. If you forget it, your files cannot be recovered."
+msgstr "Disk başka bir bilgisayara takılsa bile bu şifre olmadan dosyalarını kimse okuyamaz. Her açılışta sorulur. Unutursan dosyaların kurtarılamaz."
+
+msgid "Not finished"
+msgstr "Tamamlanmadı"
+
+msgid "Nothing on its partitions changes, and the computer keeps starting Windows by default. LUK OS is added to the end of the boot menu."
+msgstr "Bölümlerinde hiçbir şey değişmez ve bilgisayar varsayılan olarak Windows'u açmaya devam eder. LUK OS açılış menüsünün sonuna eklenir."
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "On"
+msgstr "Açık"
+
+msgid "One more step"
+msgstr "Bir adım daha"
+
+msgid "Password"
+msgstr "Parola"
+
+msgid "Password again"
+msgstr "Parola, tekrar"
+
+msgid "Prepare Secure Boot again"
+msgstr "Secure Boot'u yeniden hazırla"
+
+msgid "Preparing the free space…"
+msgstr "Boş alan hazırlanıyor…"
+
+msgid "Ready to install"
+msgstr "Kuruluma hazır"
+
+msgid "Removing what was started…"
+msgstr "Başlanan işlem geri alınıyor…"
+
+msgid "Restart"
+msgstr "Yeniden başlat"
+
+msgid "Show"
+msgstr "Göster"
+
+msgid "Something went wrong during the installation."
+msgstr "Kurulum sırasında bir sorun çıktı."
+
+msgid "Space for LUK OS"
+msgstr "LUK OS'un alanı"
+
+msgid "Start Windows, open Disk Management, choose a drive with enough room and then Shrink Volume. Leave the new space unallocated. Save the BitLocker recovery key first. Then start this stick again."
+msgstr "Önce BitLocker kurtarma anahtarını sakla. Sonra Windows'ta Disk Yönetimi'ni aç, yeterince yeri olan sürücüye sağ tıkla ve Birimi Küçült'ü seç. Açılan alanı ayrılmamış bırak ve bu USB belleği yeniden başlat."
+
+msgid "Starting…"
+msgstr "Başlatılıyor…"
+
+msgid "Take the stick out when the screen goes dark. Windows starts by default. To start LUK OS, open the boot menu of the computer, often with F12, and choose LUK OS. In Windows you can also use Settings > System > Recovery > Advanced startup > Use a device."
+msgstr "Ekran kararınca USB belleği çıkar. Bilgisayar varsayılan olarak Windows'u açar. LUK OS'u açmak için açılış menüsüne gir (çoğu bilgisayarda F12) ve LUK OS'u seç. Windows'ta Ayarlar > Sistem > Kurtarma > Gelişmiş başlangıç > Cihaz kullan yolunu da kullanabilirsin."
+
+msgid "The download stopped. Check the internet connection and try again."
+msgstr "İndirme yarıda kaldı. İnternet bağlantısını kontrol edip yeniden dene."
+
+msgid "The downloaded system does not carry the LUK OS signature, so it was not installed."
+msgstr "İndirilen sistemde LUK OS imzası yok, bu yüzden kurulmadı."
+
+msgid "The passwords are not the same."
+msgstr "Parolalar aynı değil."
+
+msgid "The system is downloaded now, about 5 GB. Connect to the internet and plug in the charger. The free space is written to as soon as you choose Install."
+msgstr "Sistem şimdi indirilecek, yaklaşık 5 GB. İnternete bağlan ve şarj aletini tak. Kur'u seçtiğin anda boş alana yazılmaya başlanır."
+
+msgid "Time zone"
+msgstr "Saat dilimi"
+
+msgid "Try it here"
+msgstr "Burada dene"
+
+msgid "Turkish F"
+msgstr "Türkçe F"
+
+msgid "Turkish Q"
+msgstr "Türkçe Q"
+
+msgid "UK"
+msgstr "İngiliz"
+
+msgid "US"
+msgstr "ABD"
+
+msgid "Until that is done, LUK OS does not start. If you left the blue screen without it, start this stick again and choose Prepare Secure Boot again."
+msgstr "Bu yapılana kadar LUK OS açılmaz. Mavi ekrandan bunu yapmadan çıktıysan bu USB belleği yeniden başlat ve Secure Boot'u yeniden hazırla'yı seç."
+
+msgid "Use small letters a to z, digits and -."
+msgstr "Yalnızca a-z arası küçük harf, rakam ve - kullan."
+
+msgid "Use small letters a to z, digits, - and _, starting with a letter."
+msgstr "Yalnızca a-z arası küçük harf, rakam, - ve _ kullan, harfle başla."
+
+msgid "Used for your folder and in the terminal."
+msgstr "Klasöründe ve terminalde kullanılır."
+
+msgid "User"
+msgstr "Kullanıcı"
+
+msgid "User name"
+msgstr "Kullanıcı adı"
+
+msgid "What happens to Windows"
+msgstr "Windows'a ne olur"
+
+msgid "Where to install"
+msgstr "Nereye kurulsun"
+
+msgid "Write this code down"
+msgstr "Bu kodu bir yere yaz"
+
+msgid "Your account"
+msgstr "Hesabın"
+
+msgid "Your name"
+msgstr "Adın"

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Install LUK OS
+Name[tr]=LUK OS'u Kur
+Comment=Install LUK OS on this computer, next to what is already there
+Comment[tr]=LUK OS'u bu bilgisayara, var olanların yanına kur
+Exec=lukos-installer
+Icon=luk-os-logo
+Categories=Qt;System;
+Keywords=install;setup;disk;
+Keywords[tr]=kur;kurulum;disk;
+StartupNotify=true
