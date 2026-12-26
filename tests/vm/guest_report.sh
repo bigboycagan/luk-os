@@ -16,6 +16,8 @@ if [[ -n "${user}" ]]; then
     done
     echo "desktop ${desktop}"
     sleep 20
+    # Plasma gives the keys to neither when two shortcuts want them.
+    echo "meta-a-owners $(grep -cE '=(.*\\t)?Meta\+A[,\]' "$(getent passwd 1000 | cut -d: -f6)/.config/kglobalshortcutsrc")"
     # Stays on the screen for the picture that boot.py takes.
     as_user=(runuser -u "${user}" -- env "XDG_RUNTIME_DIR=/run/user/1000")
     "${as_user[@]}" systemd-run --user --quiet lukos-control-center updates

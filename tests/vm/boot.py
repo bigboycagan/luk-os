@@ -167,7 +167,7 @@ def problems(report, arguments):
         "finished": "yes",
     }
     if arguments.desktop:
-        expected |= {"desktop": "active", "widget-errors": "0"}
+        expected |= {"desktop": "active", "widget-errors": "0", "meta-a-owners": "1"}
     if arguments.live:
         expected |= {
             "disk-mounts": "0",

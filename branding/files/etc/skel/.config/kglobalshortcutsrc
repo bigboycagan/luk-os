@@ -1,0 +1,3 @@
+# Plasma reads this only from the user's own folder. Meta+A opens quick settings.
+[plasmashell]
+next activity=none,Meta+A,Walk through activities
