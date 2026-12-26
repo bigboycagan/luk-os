@@ -3,7 +3,7 @@
 
 The check script is handed to systemd as a credential through SMBIOS, so the
 tested disk is exactly what a user would install. Changes to the disk are
-discarded, except in the dual-boot test.
+discarded, except in the dual-boot and live tests.
 """
 
 import argparse
@@ -44,7 +44,7 @@ def signed_in_arguments():
     )
 
 
-def guest_check_arguments(dual_boot, update):
+def guest_check_arguments(dual_boot, update, live):
     here = Path(__file__).parent
     script = (here / "guest_report.sh").read_text()
     if dual_boot:
@@ -53,6 +53,8 @@ def guest_check_arguments(dual_boot, update):
         script += (here / "boot_order_report.sh").read_text()
     if update:
         script += "set -o pipefail\n" + (here / "update_report.sh").read_text()
+    if live:
+        script += (here / "live_report.sh").read_text()
     script += "echo finished yes\n"
     encoded = base64.b64encode(gzip.compress(script.encode(), mtime=0)).decode()
     unit = (
@@ -66,13 +68,19 @@ def guest_check_arguments(dual_boot, update):
     )
 
 
-def start(disk, output, chooser, desktop, update):
-    snapshot = "off" if chooser else "on"
+def start(disk, output, chooser, desktop, update, live):
+    snapshot = "off" if chooser or live else "on"
     boot_drive = []
     if chooser:
         boot_drive = [
             "-drive", f"if=none,id=boot,format=raw,readonly=on,file={chooser}",
             "-device", "virtio-blk-pci,drive=boot,bootindex=0",
+        ]  # fmt: skip
+    if live:
+        boot_drive = [
+            "-device", "qemu-xhci",
+            "-drive", f"if=none,id=boot,format=raw,readonly=on,file={live}",
+            "-device", "usb-storage,drive=boot,bootindex=0",
         ]  # fmt: skip
     update_drive = []
     if update:
@@ -101,8 +109,8 @@ def start(disk, output, chooser, desktop, update):
             "-chardev", f"file,id=report,path={output}/report.txt",
             "-device", "virtserialport,chardev=report,name=lukos.report",
             "-monitor", f"unix:{output}/monitor.sock,server,nowait",
-            *guest_check_arguments(dual_boot=bool(chooser), update=bool(update)),
-            *(signed_in_arguments() if desktop else []),
+            *guest_check_arguments(dual_boot=bool(chooser), update=bool(update), live=bool(live)),
+            *(signed_in_arguments() if desktop and not live else []),
         ]
     )  # fmt: skip
 
@@ -160,6 +168,13 @@ def problems(report, arguments):
     }
     if arguments.desktop:
         expected |= {"desktop": "active", "widget-errors": "0"}
+    if arguments.live:
+        expected |= {
+            "disk-mounts": "0",
+            "user-mounts-disk": "no",
+            "user-is-admin": "no",
+            "own-boot-entries": "0",
+        }
     if arguments.update:
         expected |= {
             "before-update": "first",
@@ -203,14 +218,26 @@ def main():
         metavar="IMAGE",
         help="update to the image on this disk and return to the first one",
     )
+    parser.add_argument(
+        "--live",
+        type=Path,
+        metavar="ISO",
+        help="start this USB image instead of the disk, and check the desktop",
+    )
     arguments = parser.parse_args()
+    arguments.desktop = arguments.desktop or bool(arguments.live)
 
     output = arguments.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     report = output / "report.txt"
 
     machine = start(
-        arguments.disk, output, arguments.dual_boot, arguments.desktop, arguments.update
+        arguments.disk,
+        output,
+        arguments.dual_boot,
+        arguments.desktop,
+        arguments.update,
+        arguments.live,
     )
     try:
         if wait_for_report(machine, report):

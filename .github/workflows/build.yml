@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [smoke, vm, update, dual-boot]
+        test: [smoke, vm, update, dual-boot, live]
     name: ${{ matrix.test }}
     runs-on: ubuntu-26.04
     timeout-minutes: 90
@@ -53,6 +53,16 @@ jobs:
             output/**/console.log
             output/**/*.png
             output/**/windows-*.txt
+      # The tested USB image itself, for a week.
+      - if: matrix.test == 'live' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: usb-image
+          path: |
+            output/luk-os.iso
+            output/luk-os.iso.sha256
+          retention-days: 7
+          compression-level: 0
       # Lets the screens be looked at from the log alone.
       - if: always() && matrix.test != 'smoke'
         run: |

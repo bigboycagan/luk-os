@@ -1,0 +1,10 @@
+# LUK OS as it starts from a USB stick, to try it. Made into an ISO by make_iso.sh.
+ARG IMAGE=localhost/luk-os-nvidia:dev
+
+FROM scratch AS source
+COPY build.sh grub.cfg /
+
+FROM ${IMAGE}
+RUN --mount=type=bind,from=source,source=/,target=/ctx \
+    --mount=type=tmpfs,target=/tmp \
+    /ctx/build.sh

@@ -7,19 +7,20 @@ systemctl --failed --plain --no-legend | while read -r unit _; do
 done
 echo "selinux $(getenforce)"
 echo "login $(systemctl is-active display-manager.service)"
-if id test >/dev/null 2>&1; then
+user="$(id --user --name 1000 2>/dev/null)"
+if [[ -n "${user}" ]]; then
     desktop=missing
     for _ in {1..60}; do
-        pgrep -u test -x plasmashell >/dev/null && desktop=active && break
+        pgrep -u "${user}" -x plasmashell >/dev/null && desktop=active && break
         sleep 2
     done
     echo "desktop ${desktop}"
     sleep 20
     # Stays on the screen for the picture that boot.py takes.
-    as_test=(runuser -u test -- env "XDG_RUNTIME_DIR=/run/user/$(id -u test)")
-    "${as_test[@]}" systemd-run --user --quiet lukos-control-center updates
-    "${as_test[@]}" systemd-run --user --quiet lukos-store
-    "${as_test[@]}" "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u test)/bus" \
+    as_user=(runuser -u "${user}" -- env "XDG_RUNTIME_DIR=/run/user/1000")
+    "${as_user[@]}" systemd-run --user --quiet lukos-control-center updates
+    "${as_user[@]}" systemd-run --user --quiet lukos-store
+    "${as_user[@]}" "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus" \
         notify-send --expire-time=0 --app-name="LUK OS" "Notification" "This is how one looks."
     sleep 10
     errors=$(journalctl -b -o cat --no-pager _COMM=plasmashell + _COMM=lukos-control-c + _COMM=lukos-store | grep -E "org[./]lukos" | sort -u)

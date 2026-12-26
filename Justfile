@@ -5,8 +5,8 @@ default:
 
 # Lint and unit tests; needs shellcheck and python3
 check:
-    shellcheck system/build.sh system/steps/*.sh tests/image/*.sh tests/vm/install.sh tests/vm/dual_boot.sh tests/vm/update.sh installer/*.sh
-    shellcheck --shell=bash --exclude=SC1091,SC2154 tests/vm/guest_report.sh tests/vm/boot_order_report.sh tests/vm/update_report.sh
+    shellcheck system/build.sh system/steps/*.sh tests/image/*.sh tests/vm/install.sh tests/vm/update.sh installer/*.sh live/*.sh
+    shellcheck --shell=bash --exclude=SC1091,SC2154 tests/vm/guest_report.sh tests/vm/boot_order_report.sh tests/vm/update_report.sh tests/vm/live_report.sh tests/vm/windows_disk.sh tests/vm/dual_boot.sh tests/vm/live.sh
     python3 -m unittest discover -s tests
 
 # Run as root if you also want to run vm
@@ -31,3 +31,12 @@ update:
 # Install next to a stand-in for Windows and check that it is unchanged; needs root
 dual-boot:
     tests/vm/dual_boot.sh {{ image }} output/dual-boot
+
+# Make the USB image that starts LUK OS without installing it; needs root
+usb:
+    podman build --build-arg IMAGE={{ image }} --tag localhost/luk-os-live:dev live
+    live/make_iso.sh localhost/luk-os-live:dev output/luk-os.iso
+
+# Start the USB image next to a stand-in for Windows; needs root
+live: usb
+    tests/vm/live.sh output/luk-os.iso output/live

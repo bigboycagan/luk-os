@@ -13,7 +13,7 @@ Checked against upstream sources on 25 December 2026.
 | Own applications | C++20, Qt 6, QML; privileged work through a small polkit-guarded D-Bus service |
 | Applications | Flatpak from Flathub, installed per system |
 | Browser | FROST Browser, developed in its own repository |
-| Build | GitHub Actions, podman, `image-builder` for disks and ISO |
+| Build | GitHub Actions, podman; `bootc install` for disks, `live/make_iso.sh` for the ISO |
 
 ## Why this base
 

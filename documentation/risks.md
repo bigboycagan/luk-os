@@ -30,7 +30,6 @@ life, Wi-Fi or Bluetooth. Those need the laptop.
 | Risk | Plan |
 | --- | --- |
 | Upstream deletes base images older than 90 days, so an old pin stops building | Keep our own published images; update the pin regularly and test each update |
-| `bootc-image-builder`, used by most guides and the Universal Blue template, is being retired | Build with `image-builder` from the start. Btrfs root needs care: a current report says its default-filesystem option fails with btrfs |
 | ISO size: Bazzite's image alone is 4.9 GB compressed, and GitHub release files are limited to 2 GB | Choose separate ISO hosting before Phase 9 |
 | Plasma updates can break shell widgets | Use public package formats, and start the shell in a virtual machine on every base update |
 | Bazzite removes or renames something LUK OS relies on | Smoke tests inside the built image fail the build |
