@@ -8,9 +8,9 @@ done
 echo "selinux $(getenforce)"
 echo "login $(systemctl is-active display-manager.service)"
 if id test >/dev/null 2>&1; then
+    desktop=missing
     for _ in {1..60}; do
-        desktop="$(systemctl --user --machine=test@ is-active plasma-plasmashell.service)"
-        [[ "${desktop}" == active ]] && break
+        pgrep -u test -x plasmashell >/dev/null && desktop=active && break
         sleep 2
     done
     echo "desktop ${desktop}"
