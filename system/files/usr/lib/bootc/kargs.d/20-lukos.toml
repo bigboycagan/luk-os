@@ -1,0 +1,4 @@
+# Bazzite adds this at the first start, for Bluetooth game controllers, and then
+# restarts the computer. Set here, the first start goes straight to the login screen
+# instead of back to the start menu.
+kargs = ["bluetooth.disable_ertm=1"]

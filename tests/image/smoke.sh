@@ -51,6 +51,8 @@ for menu in /usr/share/lukos/start-menu/menu.cfg /usr/lib/bootupd/grub2-static/c
 done
 check "Windows can be started from the menu" test -s /usr/lib/lukos/start-windows.img
 
+check "first start needs no restart" grep -qr disable_ertm=1 /usr/lib/bootc/kargs.d
+
 check "firewall zone is LukOS" test "$(firewall-offline-cmd --get-default-zone)" = LukOS
 check "firewall opens no ports" test -z "$(firewall-offline-cmd --zone=LukOS --list-ports)"
 check "firewall allows only discovery" test \
