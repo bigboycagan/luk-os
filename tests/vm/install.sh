@@ -20,5 +20,6 @@ podman run --rm --privileged --pid=host --ipc=host \
     --volume "$(dirname "${disk}"):/output" \
     "${image}" \
     bootc install to-disk --generic-image --via-loopback --skip-fetch-check \
+    --target-imgref ghcr.io/bigboycagan/luk-os-nvidia:stable --enforce-container-sigpolicy \
     --karg console=tty0 --karg console=ttyS0 \
     "/output/$(basename "${disk}")"

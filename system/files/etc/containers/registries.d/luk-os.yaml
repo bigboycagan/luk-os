@@ -1,0 +1,3 @@
+docker:
+  ghcr.io/bigboycagan/luk-os-nvidia:
+    use-sigstore-attachments: true

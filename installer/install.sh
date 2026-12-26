@@ -66,6 +66,7 @@ for karg in ${LUKOS_KARGS:-}; do
 done
 
 in_image bootc install to-filesystem --bootloader none --skip-fetch-check \
+    --target-imgref ghcr.io/bigboycagan/luk-os-nvidia:stable --enforce-container-sigpolicy \
     --skip-finalize "${kargs[@]}" /target
 
 deployments=("${target}"/ostree/deploy/default/deploy/*.0)

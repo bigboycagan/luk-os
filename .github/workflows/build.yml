@@ -22,7 +22,7 @@ jobs:
       - run: just check
 
   # Each test builds the image itself: that takes three minutes, less than
-  # passing 13 GB between jobs. Publishing is added together with signing.
+  # passing 13 GB between jobs.
   image:
     needs: check
     strategy:
@@ -71,3 +71,49 @@ jobs:
             convert "${screen}" -resize 1280x -quality 80 jpg:- | base64 --wrap=0
             echo
           done
+
+  # Installed systems update from here, so it takes a change that passed every
+  # test. The tag moves only once the image is signed.
+  publish:
+    needs: image
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    env:
+      REPOSITORY: ghcr.io/bigboycagan/luk-os-nvidia
+    steps:
+      - name: Stop if the signing key is missing
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
+        run: test -n "${COSIGN_PRIVATE_KEY}"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.5
+      - run: sudo "$(command -v just)" build
+      - env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo podman login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin <<<"${TOKEN}"
+          cosign login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin <<<"${TOKEN}"
+      - run: |
+          sudo podman push --digestfile digest localhost/luk-os-nvidia:dev "${REPOSITORY}:${GITHUB_SHA}"
+          echo "SIGNED=${REPOSITORY}@$(cat digest)" >>"${GITHUB_ENV}"
+      # bootc reads only the older signature format.
+      - env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
+          COSIGN_PASSWORD: ""
+        run: |
+          cosign sign --yes --new-bundle-format=false --use-signing-config=false \
+            --key env://COSIGN_PRIVATE_KEY "${SIGNED}"
+      - run: |
+          cosign verify --new-bundle-format=false \
+            --key system/files/etc/pki/containers/luk-os.pub "${SIGNED}"
+      - run: |
+          sudo skopeo copy --all --preserve-digests --authfile /run/containers/0/auth.json \
+            "docker://${SIGNED}" "docker://${REPOSITORY}:stable"

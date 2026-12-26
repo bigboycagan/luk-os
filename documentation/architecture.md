@@ -48,8 +48,9 @@ previous version stays on disk and can be chosen in the boot menu. Personal
 files in `/var/home` are not part of the image.
 
 Updates come only from signed LUK OS images. The signature is checked against a
-public key inside the installed system. Signing is set up in Phase 2, before
-anything is published.
+public key inside the installed system. GitHub Actions publishes and signs an
+image only after all tests pass. The private key is a repository secret, with a
+backup kept by the owner. Whoever has that key can sign an update.
 
 Bazzite's own helper for switching versions, `bazzite-rollback-helper`, always
 switches to `ublue-os` images and would silently replace LUK OS with Bazzite.
@@ -157,7 +158,7 @@ An audit of the base image on 25 December 2026 found these defaults:
 | Firewall accepts connections to all ports above 1024, and SSH | Own zone that rejects incoming connections, except local device discovery. Steam streaming and KDE Connect have to be allowed by the user |
 | Any program can read another program's memory (`ptrace_scope = 0`) | Limited to a program's own children |
 | Split-lock protection turned off for game speed | Kernel default restored |
-| Image signatures checked only for Universal Blue's images | **Open:** the LUK OS key and rule come in Phase 2. Nothing is published before that |
+| Image signatures checked only for Universal Blue's images | LUK OS images are accepted only with the LUK OS signature |
 | SSH server off, SELinux enforcing, automatic updates on, package signatures checked | Kept |
 
 `tests/image/smoke.sh` fails the build if any of the finished rows changes. It

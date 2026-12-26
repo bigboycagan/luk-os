@@ -42,6 +42,10 @@ effective_sysctl() {
     systemd-analyze cat-config sysctl.d | sed -nE "s/^-?$1 *= *//p" | tail -1
 }
 
+check "updates must be signed" test "$(jq -r \
+    '.transports.docker["ghcr.io/bigboycagan/luk-os-nvidia"][].type' /etc/containers/policy.json)" = sigstoreSigned
+check "signing key present" openssl pkey -pubin -in /etc/pki/containers/luk-os.pub -noout
+
 check "firewall zone is LukOS" test "$(firewall-offline-cmd --get-default-zone)" = LukOS
 check "firewall opens no ports" test -z "$(firewall-offline-cmd --zone=LukOS --list-ports)"
 check "firewall allows only discovery" test \
