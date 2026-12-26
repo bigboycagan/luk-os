@@ -6,6 +6,12 @@ branding="$(dirname "$(readlink -f "$0")")/../../branding"
 
 "${branding}/apply.py" /
 
+for catalogue in "${branding}"/translations/*/*.po; do
+    language="$(basename "$(dirname "${catalogue}")")"
+    msgfmt --check-format --output-file="/usr/share/locale/${language}/LC_MESSAGES/$(basename "${catalogue}" .po).mo" \
+        "${catalogue}"
+done
+
 # Plasma's own login manager has no themes, so SDDM takes its place.
 systemctl disable plasmalogin.service
 systemctl enable --force sddm.service

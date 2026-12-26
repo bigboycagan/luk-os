@@ -15,6 +15,9 @@ if id test >/dev/null 2>&1; then
     done
     echo "desktop ${desktop}"
     sleep 20
+    # Stays on the screen for the picture that boot.py takes.
+    runuser -u test -- env "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u test)/bus" \
+        notify-send --expire-time=0 --app-name="LUK OS" "Notification" "This is how one looks."
     errors=$(journalctl -b -o cat --no-pager _COMM=plasmashell | grep -F org.lukos | sort -u)
     echo "widget-errors $(grep -c . <<<"${errors}")"
     sed '/^$/d; s/^/log /' <<<"${errors}"

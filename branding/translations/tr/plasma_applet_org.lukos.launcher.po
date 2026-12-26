@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Add to favorites"
+msgstr "Sık kullanılanlara ekle"
+
+msgid "Applications"
+msgstr "Uygulamalar"
+
+msgid "Categories"
+msgstr "Kategoriler"
+
+msgid "Favorites"
+msgstr "Sık kullanılanlar"
+
+msgid "Home"
+msgstr "Ana sayfa"
+
+msgid "Nothing found for “%1”"
+msgstr "“%1” için sonuç bulunamadı"
+
+msgid "Recent"
+msgstr "Son kullanılanlar"
+
+msgid "Remove from favorites"
+msgstr "Sık kullanılanlardan çıkar"
+
+msgid "Search applications, files and settings"
+msgstr "Uygulama, dosya ve ayar ara"

@@ -29,12 +29,16 @@ Rectangle {
 
     Component.onCompleted: (chooseByTyping ? nameField : password).forceActiveFocus()
 
+    Texts {
+        id: texts
+    }
+
     Connections {
         target: sddm
 
         function onLoginFailed() {
             root.busy = false;
-            message.text = qsTr("That password did not work. Try again.");
+            message.text = texts.wrongPassword;
             password.text = "";
             password.forceActiveFocus();
         }
@@ -191,7 +195,7 @@ Rectangle {
             InputField {
                 id: nameField
 
-                placeholder: qsTr("User name")
+                placeholder: texts.userName
                 visible: root.chooseByTyping
                 onAccepted: password.forceActiveFocus()
             }
@@ -205,7 +209,7 @@ Rectangle {
                     echoMode: TextInput.Password
                     enabled: !root.busy
                     opacity: root.busy ? 0.5 : 1
-                    placeholder: qsTr("Password")
+                    placeholder: texts.password
                     onAccepted: root.login()
                 }
 
@@ -227,7 +231,7 @@ Rectangle {
                     Text {
                         color: "@color.warning@"
                         font: message.font
-                        text: qsTr("Caps Lock is on")
+                        text: texts.capsLock
                         visible: message.capsLock && message.text.length === 0
                     }
                 }
@@ -242,19 +246,19 @@ Rectangle {
             spacing: 8
 
             TextButton {
-                text: qsTr("Shut down")
+                text: texts.shutDown
                 visible: sddm.canPowerOff
                 onClicked: sddm.powerOff()
             }
 
             TextButton {
-                text: qsTr("Restart")
+                text: texts.restart
                 visible: sddm.canReboot
                 onClicked: sddm.reboot()
             }
 
             TextButton {
-                text: qsTr("Sleep")
+                text: texts.sleep
                 visible: sddm.canSuspend
                 onClicked: sddm.suspend()
             }
@@ -268,7 +272,7 @@ Rectangle {
             spacing: 8
 
             TextButton {
-                description: qsTr("Keyboard layout: %1").arg(text)
+                description: texts.keyboardLayout.arg(text)
                 text: visible ? keyboard.layouts[keyboard.currentLayout].longName : ""
                 visible: keyboard.layouts.length > 1
                 onClicked: keyboard.currentLayout = (keyboard.currentLayout + 1) % keyboard.layouts.length
@@ -276,7 +280,7 @@ Rectangle {
 
             // Shown only when there is a choice.
             TextButton {
-                description: qsTr("Session: %1").arg(text)
+                description: texts.session.arg(text)
                 text: sessions.count > 0 && sessions.currentItem ? sessions.currentItem.name : ""
                 visible: sessions.count > 1
                 onClicked: root.session = (root.session + 1) % sessions.count

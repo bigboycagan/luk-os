@@ -1,0 +1,114 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "%1 %"
+msgstr "%%1"
+
+msgid "%1 %, %2 left"
+msgstr "%%1, %2 kaldı"
+
+msgid "%1 %, full in %2"
+msgstr "%%1, dolmasına %2 var"
+
+msgid "%1 devices"
+msgstr "%1 aygıt"
+
+msgid "%1 h %2 min"
+msgstr "%1 sa %2 dk"
+
+msgid "%1 min"
+msgstr "%1 dk"
+
+msgid "Automatic"
+msgstr "Otomatik"
+
+msgid "Balanced"
+msgstr "Dengeli"
+
+msgid "Battery saver"
+msgstr "Pil tasarrufu"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "Brightness, %1"
+msgstr "Parlaklık, %1"
+
+msgid "Connect"
+msgstr "Bağlan"
+
+msgid "Connected"
+msgstr "Bağlandı"
+
+msgid "Connecting…"
+msgstr "Bağlanıyor…"
+
+msgid "Do not disturb"
+msgstr "Rahatsız etme"
+
+msgid "Keep awake"
+msgstr "Uyanık tut"
+
+msgid "Monitors connected to the NVIDIA GPU stay dark while it is off."
+msgstr "NVIDIA kapalıyken ona bağlı monitörler karanlık kalır."
+
+msgid "NVIDIA GPU"
+msgstr "NVIDIA ekran kartı"
+
+msgid "Network settings"
+msgstr "Ağ ayarları"
+
+msgid "No networks found"
+msgstr "Ağ bulunamadı"
+
+msgid "Not available"
+msgstr "Kullanılamıyor"
+
+msgid "Not connected"
+msgstr "Bağlı değil"
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "On"
+msgstr "Açık"
+
+msgid "On mains power"
+msgstr "Prize takılı"
+
+msgid "Open, anyone nearby can listen in"
+msgstr "Açık ağ, yakındaki herkes dinleyebilir"
+
+msgid "Password"
+msgstr "Parola"
+
+msgid "Performance"
+msgstr "Performans"
+
+msgid "Quick settings"
+msgstr "Hızlı ayarlar"
+
+msgid "Saved"
+msgstr "Kayıtlı"
+
+msgid "Searching for networks…"
+msgstr "Ağlar aranıyor…"
+
+msgid "Settings"
+msgstr "Ayarlar"
+
+msgid "Sound"
+msgstr "Ses"
+
+msgid "Turned on in quick settings"
+msgstr "Hızlı ayarlardan açıldı"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "Will not sleep"
+msgstr "Uykuya geçmez"

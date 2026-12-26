@@ -73,6 +73,10 @@ for file in kdeglobals kscreenlockerrc kcm-about-distrorc; do
 done
 check "Plasma theme is LUK OS" grep -qx name=LukOS \
     /usr/share/plasma/look-and-feel/org.lukos.desktop/contents/defaults
+for widget in launcher quicksettings; do
+    check "${widget} speaks Turkish" test -s \
+        "/usr/share/locale/tr/LC_MESSAGES/plasma_applet_org.lukos.${widget}.mo"
+done
 check "no first-run windows" test -z "$(ls -A /etc/skel/.config/autostart 2>/dev/null)"
 
 unsigned_repos() {

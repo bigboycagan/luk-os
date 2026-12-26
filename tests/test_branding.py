@@ -60,6 +60,18 @@ class BrandingTest(unittest.TestCase):
                 self.assertEqual(len(ids), len(set(ids)))
                 self.assertLessEqual(set(tasks if path.stem == "tasks" else surface), set(ids))
 
+    def test_every_widget_text_is_translated(self):
+        for widget in (BRANDING / "files/usr/share/plasma/plasmoids").iterdir():
+            source = "".join(path.read_text() for path in widget.rglob("*.qml"))
+            texts = set(re.findall(r'i18n\("([^"]+)"', source))
+            for language in (BRANDING / "translations").iterdir():
+                catalogue = language / f"plasma_applet_{widget.name}.po"
+                with self.subTest(catalogue=catalogue.name, language=language.name):
+                    translated = re.findall(
+                        r'^msgid "(.+)"\nmsgstr ".+"$', catalogue.read_text(), re.MULTILINE
+                    )
+                    self.assertEqual(texts, set(translated))
+
     def test_pictures_are_copied_unchanged(self):
         name = "usr/share/plymouth/themes/lukos/watermark.png"
         self.assertEqual(
