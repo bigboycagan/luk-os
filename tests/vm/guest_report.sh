@@ -12,4 +12,3 @@ echo "listening $(ss -Hltun | awk '{print $1 "/" $5}' | sort -u | paste -sd ' ')
 echo "os $(. /etc/os-release && echo "${PRETTY_NAME}")"
 echo "kernel $(uname -r)"
 echo "boot $(systemd-analyze time | head -1)"
-echo "finished yes"

@@ -87,5 +87,9 @@ fi
 in_image bootupctl backend install --component EFI --src-root / --write-uuid \
     --device "${disk}" /target
 
+# The fallback loader would add a "Fedora" entry at the front of the boot menu,
+# before Windows. LUK OS is started through its own entry instead.
+rm -r "${target}/boot/efi/EFI/BOOT"
+
 sync
 echo "LUK OS is installed. Windows partitions were not written to."

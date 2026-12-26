@@ -3,12 +3,14 @@
 
 The check script is handed to systemd as a credential through SMBIOS, so the
 tested disk is exactly what a user would install. Changes to the disk are
-discarded unless --keep-changes is given.
+discarded, except in the dual-boot test.
 """
 
 import argparse
 import base64
+import gzip
 import os
+import shlex
 import shutil
 import socket
 import subprocess
@@ -29,26 +31,32 @@ def credential(name, text):
     return ["-smbios", f"type=11,value=io.systemd.credential.binary:{name}={value}"]
 
 
-def guest_check_arguments():
-    script = (Path(__file__).parent / "guest_report.sh").read_bytes()
-    encoded = base64.b64encode(script).decode()
+def guest_check_arguments(dual_boot):
+    here = Path(__file__).parent
+    script = (here / "guest_report.sh").read_text()
+    if dual_boot:
+        entry = (here.parent.parent / "installer" / "boot-entry.sh").read_text()
+        script += f"LUKOS_BOOT_ENTRY={shlex.quote(entry)}\n"
+        script += (here / "boot_order_report.sh").read_text()
+    script += "echo finished yes\n"
+    encoded = base64.b64encode(gzip.compress(script.encode(), mtime=0)).decode()
     unit = (
         "[Unit]\nAfter=graphical.target\n"
         "[Service]\nType=exec\n"
         "StandardOutput=file:/dev/virtio-ports/lukos.report\n"
-        f'ExecStart=/usr/bin/bash -c "echo {encoded} | base64 -d | bash"\n'
+        f'ExecStart=/usr/bin/bash -c "echo {encoded} | base64 -d | gunzip | bash"\n'
     )
     return credential("systemd.extra-unit.lukos-check.service", unit) + credential(
         "systemd.unit-dropin.graphical.target", "[Unit]\nWants=lukos-check.service\n"
     )
 
 
-def start(disk, output, keep_changes, boot_from):
-    snapshot = "off" if keep_changes else "on"
+def start(disk, output, chooser):
+    snapshot = "off" if chooser else "on"
     boot_drive = []
-    if boot_from:
+    if chooser:
         boot_drive = [
-            "-drive", f"if=none,id=boot,format=raw,readonly=on,file={boot_from}",
+            "-drive", f"if=none,id=boot,format=raw,readonly=on,file={chooser}",
             "-device", "virtio-blk-pci,drive=boot,bootindex=0",
         ]  # fmt: skip
     variables = output / "firmware-variables.fd"
@@ -74,7 +82,7 @@ def start(disk, output, keep_changes, boot_from):
             "-chardev", f"file,id=report,path={output}/report.txt",
             "-device", "virtserialport,chardev=report,name=lukos.report",
             "-monitor", f"unix:{output}/monitor.sock,server,nowait",
-            *guest_check_arguments(),
+            *guest_check_arguments(dual_boot=bool(chooser)),
         ]
     )  # fmt: skip
 
@@ -109,7 +117,7 @@ def wait_for_report(machine, report):
     return False
 
 
-def problems(report):
+def problems(report, dual_boot):
     lines = [line.partition(" ") for line in report.splitlines()]
     failed = {value for key, _, value in lines if key == "failed"}
     found = [f"unit failed: {unit}" for unit in failed - FAIL_WITHOUT_NVIDIA_GPU]
@@ -121,6 +129,14 @@ def problems(report):
         "firewall": "LukOS",
         "finished": "yes",
     }
+    if dual_boot:
+        expected |= {
+            "efi-mount": "LUKOS-EFI",
+            "mounted": "6 7 8",
+            "first-boot": "Windows Boot Manager",
+            "last-boot": "LUK OS",
+            "luk-entries": "1",
+        }
     for key, value in expected.items():
         if values.get(key) != value:
             found.append(f"{key}: expected {value}, got {values.get(key)}")
@@ -133,17 +149,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("disk", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--keep-changes", action="store_true")
-    parser.add_argument("--boot-from", type=Path, help="disk that starts first")
+    parser.add_argument(
+        "--dual-boot",
+        type=Path,
+        metavar="CHOOSER",
+        help="start from this disk, keep changes and check the boot order",
+    )
     arguments = parser.parse_args()
 
     output = arguments.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     report = output / "report.txt"
 
-    machine = start(
-        arguments.disk, output, arguments.keep_changes, arguments.boot_from
-    )
+    machine = start(arguments.disk, output, arguments.dual_boot)
     try:
         if wait_for_report(machine, report):
             time.sleep(SETTLE_SECONDS)
@@ -154,7 +172,7 @@ def main():
 
     text = report.read_text(errors="replace") if report.exists() else ""
     print(text or "The machine sent no report. See console.log.")
-    found = problems(text)
+    found = problems(text, bool(arguments.dual_boot))
     for problem in found:
         print(f"FAIL  {problem}")
     sys.exit(1 if found else 0)

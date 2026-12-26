@@ -67,6 +67,8 @@ truncate -s 16M "${output}/chooser.img"
 mkfs.fat "${output}/chooser.img" >/dev/null
 cat >"${output}/startup.nsh" <<'EOF'
 @echo -off
+connect -r
+map -r
 for %d in 0 1 2 3 4 5 6 7 8 9
   if exist fs%d:\EFI\fedora\shimx64.efi then
     fs%d:\EFI\fedora\shimx64.efi
@@ -78,16 +80,14 @@ mmd -i "${output}/chooser.img" ::EFI ::EFI/BOOT
 mcopy -i "${output}/chooser.img" /usr/share/efi-shell-x64/shellx64.efi ::EFI/BOOT/BOOTX64.EFI
 mcopy -i "${output}/chooser.img" "${output}/startup.nsh" ::startup.nsh
 
-boot_result=0
-"${here}/boot.py" "${disk}" "${output}/boot" --keep-changes \
-    --boot-from "${output}/chooser.img" || boot_result=$?
+diff "${output}/windows-before.txt" "${output}/windows-installed.txt"
+echo "ok    Windows unchanged by the installation"
+
+"${here}/boot.py" "${disk}" "${output}/boot" --dual-boot "${output}/chooser.img"
+echo "ok    LUK OS starts, and Windows is first in the boot order"
 
 attach
 windows_state >"${output}/windows-booted.txt"
 detach
-
-diff "${output}/windows-before.txt" "${output}/windows-installed.txt" &&
-    echo "ok    Windows unchanged by the installation"
-diff "${output}/windows-before.txt" "${output}/windows-booted.txt" &&
-    echo "ok    Windows unchanged after starting LUK OS"
-exit "${boot_result}"
+diff "${output}/windows-before.txt" "${output}/windows-booted.txt"
+echo "ok    Windows unchanged after using LUK OS"

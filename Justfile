@@ -6,7 +6,7 @@ default:
 # Lint and unit tests; needs shellcheck and python3
 check:
     shellcheck system/build.sh system/steps/*.sh tests/image/*.sh tests/vm/install.sh tests/vm/dual_boot.sh installer/*.sh
-    shellcheck --shell=bash --exclude=SC1091 tests/vm/guest_report.sh
+    shellcheck --shell=bash --exclude=SC1091,SC2154 tests/vm/guest_report.sh tests/vm/boot_order_report.sh
     python3 -m unittest discover -s tests
 
 # Run as root if you also want to run vm
